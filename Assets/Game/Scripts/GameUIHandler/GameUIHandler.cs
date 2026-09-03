@@ -134,6 +134,9 @@ public class GameUIHandler : MonoBehaviour
 
         if (_reviveOfferPanel != null)
             _reviveOfferPanel.Hide();
+
+        if (_gameSession != null)
+            _gameSession.ResetForRevive();
     }
 
     private void OnReviveDeclined()

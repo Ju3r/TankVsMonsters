@@ -76,6 +76,11 @@ public class GameSession : MonoBehaviour
         LevelCompleted?.Invoke(_levelIndex, stars);
     }
 
+    public void ResetForRevive()
+    {
+        _isFinished = false;
+    }
+
     private void OnBaseDestroyed()
     {
         if (_isFinished)
