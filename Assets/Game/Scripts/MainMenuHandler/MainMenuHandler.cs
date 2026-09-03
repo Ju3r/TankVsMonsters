@@ -1,0 +1,130 @@
+using UnityEngine;
+
+[DisallowMultipleComponent]
+public class MainMenuHandler : MonoBehaviour
+{
+    [SerializeField] private MainMenuPanel _mainPanel;
+    [SerializeField] private LevelSelectPanel _levelSelectPanel;
+    [SerializeField] private SettingsPanel _settingsPanel;
+    [SerializeField] private LevelCatalog _catalog;
+
+    private void OnEnable()
+    {
+        if (_mainPanel != null)
+        {
+            _mainPanel.PlayRequested += OnPlayRequested;
+            _mainPanel.SettingsRequested += OnSettingsRequested;
+        }
+
+        if (_levelSelectPanel != null)
+        {
+            _levelSelectPanel.LevelSelected += OnLevelSelected;
+            _levelSelectPanel.BackRequested += ShowMainPanel;
+        }
+
+        if (_settingsPanel != null)
+            _settingsPanel.BackRequested += ShowMainPanel;
+    }
+
+    private void OnDisable()
+    {
+        if (_mainPanel != null)
+        {
+            _mainPanel.PlayRequested -= OnPlayRequested;
+            _mainPanel.SettingsRequested -= OnSettingsRequested;
+        }
+
+        if (_levelSelectPanel != null)
+        {
+            _levelSelectPanel.LevelSelected -= OnLevelSelected;
+            _levelSelectPanel.BackRequested -= ShowMainPanel;
+        }
+
+        if (_settingsPanel != null)
+            _settingsPanel.BackRequested -= ShowMainPanel;
+    }
+
+    private void Start()
+    {
+        LevelCatalogIndex.Catalog = _catalog;
+
+        Time.timeScale = 1f;
+
+        ShowMainPanel();
+    }
+
+    private void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Escape) && IsMainPanelVisible() == false)
+            ShowMainPanel();
+    }
+
+    private bool IsMainPanelVisible()
+    {
+        return _mainPanel != null && _mainPanel.IsVisible;
+    }
+
+    private void ShowMainPanel()
+    {
+        HideAll();
+
+        if (_mainPanel != null)
+            _mainPanel.Show();
+    }
+
+    private void ShowLevelSelectPanel()
+    {
+        HideAll();
+
+        if (_levelSelectPanel != null)
+            _levelSelectPanel.Show();
+    }
+
+    private void ShowSettingsPanel()
+    {
+        HideAll();
+
+        if (_settingsPanel != null)
+            _settingsPanel.Show();
+    }
+
+    private void HideAll()
+    {
+        if (_mainPanel != null)
+            _mainPanel.Hide();
+
+        if (_levelSelectPanel != null)
+            _levelSelectPanel.Hide();
+
+        if (_settingsPanel != null)
+            _settingsPanel.Hide();
+    }
+
+    private void OnPlayRequested()
+    {
+        GameSettings.Instance.Vibrate();
+
+        if (_levelSelectPanel != null)
+            ShowLevelSelectPanel();
+        else
+            MenuNavigator.LoadLevelSelect();
+    }
+
+    private void OnSettingsRequested()
+    {
+        GameSettings.Instance.Vibrate();
+
+        if (_settingsPanel != null)
+            ShowSettingsPanel();
+        else
+            MenuNavigator.LoadSettingsMenu();
+    }
+
+    private void OnLevelSelected(int levelIndex)
+    {
+        if (_catalog == null)
+            return;
+
+        MenuNavigator.LoadLevel(_catalog.GetLevel(levelIndex));
+    }
+}

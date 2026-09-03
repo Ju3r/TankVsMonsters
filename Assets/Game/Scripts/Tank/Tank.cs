@@ -1,0 +1,112 @@
+using System;
+using UnityEngine;
+
+[RequireComponent(typeof(Colorable), typeof(TankMovement), typeof(TankAmmo))]
+[RequireComponent(typeof(TankAttack), typeof(TankStateController))]
+public class Tank : PoolObject
+{
+    private Colorable _colorable;
+
+    public event Action<Tank> LeftQueue;
+    public event Action<Tank> CompletedAttackCycle;
+    public event Action<Tank> ReadyToAttack;
+
+    public TankStateController Controller { get; private set; }
+    public GameColor Color { get; private set; }
+
+    public TankState State => Controller != null ? Controller.State : TankState.Inactive;
+
+    public int AmmoCount => Controller != null ? Controller.AmmoCount : 0;
+
+    public int AmmoCapacity => Controller != null ? Controller.AmmoCapacity : 0;
+
+    public bool HasFullAmmo => Controller != null && Controller.HasFullAmmo;
+
+    public bool IsFirstInQueue => Controller != null && Controller.IsFirstInQueue;
+
+    private void Awake()
+    {
+        _colorable = GetComponent<Colorable>();
+        Controller = GetComponent<TankStateController>();
+    }
+
+    private void OnEnable()
+    {
+        Controller.LeftQueue += OnControllerLeftQueue;
+        Controller.AttackCycleCompleted += OnControllerAttackCycleCompleted;
+        Controller.ReadyToAttack += OnControllerReadyToAttack;
+    }
+
+    private void OnDisable()
+    {
+        Controller.LeftQueue -= OnControllerLeftQueue;
+        Controller.AttackCycleCompleted -= OnControllerAttackCycleCompleted;
+        Controller.ReadyToAttack -= OnControllerReadyToAttack;
+    }
+
+    public void SetColor(GameColor color)
+    {
+        Color = color;
+        _colorable.SetColor(color);
+    }
+
+    public void PutInQueue(TankLine line, TankEntryRoute entryRoute)
+    {
+        if (Controller != null)
+            Controller.PutInQueue(line, entryRoute);
+    }
+
+    public bool TryToStartMovement()
+    {
+        return Controller != null && Controller.TryToStartMovement();
+    }
+
+    public bool CanCollectBullet(GameColor bulletColor)
+    {
+        return Controller != null && Controller.CanCollectBullet(bulletColor);
+    }
+
+    public bool TryLoadBullet(Bullet bullet)
+    {
+        return Controller != null && Controller.TryLoadBullet(bullet);
+    }
+
+    public bool TryMoveToAttackPosition(AttackPosition attackPosition)
+    {
+        return Controller != null && Controller.TryMoveToAttackPosition(attackPosition);
+    }
+
+    public void LeaveAttackPosition()
+    {
+        if (Controller != null)
+            Controller.LeaveAttackPosition();
+    }
+
+    public void ResetForSpawn()
+    {
+        if (Controller != null)
+            Controller.ResetForSpawn();
+    }
+
+    public override void Deactivate()
+    {
+        ResetForSpawn();
+
+        base.Deactivate();
+    }
+
+    private void OnControllerLeftQueue()
+    {
+        LeftQueue?.Invoke(this);
+    }
+
+    private void OnControllerReadyToAttack()
+    {
+        ReadyToAttack?.Invoke(this);
+    }
+
+    private void OnControllerAttackCycleCompleted()
+    {
+        CompletedAttackCycle?.Invoke(this);
+    }
+}
