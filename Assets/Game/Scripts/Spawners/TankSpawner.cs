@@ -15,6 +15,13 @@ namespace TankVsMonsters.Spawners
 
         private int _spawnPointIndex;
 
+        public int LineCount => _lines.Count;
+
+        public Tank GetFirstTank(int lineIndex)
+        {
+            return lineIndex >= 0 && lineIndex < _lines.Count ? _lines[lineIndex].FirstTank : null;
+        }
+
         protected override void Awake()
         {
             base.Awake();

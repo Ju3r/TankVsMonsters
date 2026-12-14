@@ -11,6 +11,8 @@ namespace TankVsMonsters.Tanks.Lines
 
         private readonly List<Tank> _tanks = new();
 
+        public Tank FirstTank => _tanks.Count > 0 ? _tanks[0] : null;
+
         public float QueueClearanceDistance
         {
             get
@@ -86,7 +88,7 @@ namespace TankVsMonsters.Tanks.Lines
 
         public bool IsFirst(Tank tank)
         {
-            return tank != null && _tanks.Count > 0 && _tanks[0] == tank;
+            return tank != null && FirstTank == tank;
         }
 
         private void UpdatePositions(int startIndex)
