@@ -1,92 +1,112 @@
 using System;
+using TankVsMonsters.Core;
+using TankVsMonsters.Progress;
+using TankVsMonsters.Spawners;
 using UnityEngine;
 
-[DisallowMultipleComponent]
-public class GameSession : MonoBehaviour
+namespace TankVsMonsters.Gameplay
 {
-    private const int NoLevelIndex = -1;
-
-    [SerializeField] private Base _base;
-    [SerializeField] private EnemySpawner _enemySpawner;
-
-    private int _totalMonsters;
-    private int _levelIndex = NoLevelIndex;
-    private bool _isFinished;
-
-    public event Action Won;
-    public event Action Lost;
-    public event Action<int, int> LevelCompleted;
-
-    public int LevelIndex => _levelIndex;
-
-    public int LostLives => _base != null ? _base.MaxLives - _base.Lives : 0;
-
-    public int StarRating => Mathf.Max(0, (_base != null ? _base.MaxLives : 0) - LostLives);
-
-    public void Initialize(Base baseRef, EnemySpawner enemySpawner, int totalMonsters, int levelIndex = NoLevelIndex)
+    [DisallowMultipleComponent]
+    public class GameSession : MonoBehaviour
     {
-        Cleanup();
+        private const int NoLevelIndex = -1;
 
-        _base = baseRef;
-        _enemySpawner = enemySpawner;
-        _totalMonsters = totalMonsters;
-        _levelIndex = levelIndex;
-        _isFinished = false;
+        [SerializeField] private Base _base;
+        [SerializeField] private EnemySpawner _enemySpawner;
 
-        if (_enemySpawner != null)
-            _enemySpawner.AllCleared += OnAllCleared;
+        private int _levelIndex = NoLevelIndex;
+        private bool _isFinished;
 
-        if (_base != null)
-            _base.Destroyed += OnBaseDestroyed;
-    }
+        public event Action WinCompleted;
+        public event Action LossCompleted;
+        public event Action<int, int> LevelCompleted;
 
-    private void OnDisable()
-    {
-        Cleanup();
-    }
+        public int LevelIndex => _levelIndex;
 
-    private void Cleanup()
-    {
-        if (_enemySpawner != null)
-            _enemySpawner.AllCleared -= OnAllCleared;
+        public int LostLives => _base != null ? _base.MaxLives - _base.Lives : 0;
 
-        if (_base != null)
-            _base.Destroyed -= OnBaseDestroyed;
+        public int StarRating => Mathf.Max(0, (_base != null ? _base.MaxLives : 0) - LostLives);
 
-        _enemySpawner = null;
-        _base = null;
-    }
+        public void Initialize(Base baseRef, EnemySpawner enemySpawner, int levelIndex = NoLevelIndex)
+        {
+            Cleanup();
 
-    private void OnAllCleared()
-    {
-        if (_isFinished)
-            return;
+            _base = baseRef;
+            _enemySpawner = enemySpawner;
+            _levelIndex = levelIndex;
+            _isFinished = false;
 
-        if (_base == null || _base.IsDestroyed)
-            return;
+            if (_enemySpawner != null)
+            {
+                _enemySpawner.EnemiesCleared += OnEnemiesCleared;
+            }
 
-        _isFinished = true;
+            if (_base != null)
+            {
+                _base.Destroyed += OnBaseDestroyed;
+            }
+        }
 
-        int stars = StarRating;
+        public void ResetForRevive()
+        {
+            _isFinished = false;
+        }
 
-        if (_levelIndex >= 0)
-            PlayerProgress.RecordLevelResult(_levelIndex, stars);
+        private void OnDisable()
+        {
+            Cleanup();
+        }
 
-        Won?.Invoke();
-        LevelCompleted?.Invoke(_levelIndex, stars);
-    }
+        private void Cleanup()
+        {
+            if (_enemySpawner != null)
+            {
+                _enemySpawner.EnemiesCleared -= OnEnemiesCleared;
+            }
 
-    public void ResetForRevive()
-    {
-        _isFinished = false;
-    }
+            if (_base != null)
+            {
+                _base.Destroyed -= OnBaseDestroyed;
+            }
 
-    private void OnBaseDestroyed()
-    {
-        if (_isFinished)
-            return;
+            _enemySpawner = null;
+            _base = null;
+        }
 
-        _isFinished = true;
-        Lost?.Invoke();
+        private void OnEnemiesCleared()
+        {
+            if (_isFinished)
+            {
+                return;
+            }
+
+            if (_base == null || _base.IsDestroyed)
+            {
+                return;
+            }
+
+            _isFinished = true;
+
+            int stars = StarRating;
+
+            if (_levelIndex >= 0)
+            {
+                PlayerProgress.RecordLevelResult(_levelIndex, stars);
+            }
+
+            WinCompleted?.Invoke();
+            LevelCompleted?.Invoke(_levelIndex, stars);
+        }
+
+        private void OnBaseDestroyed()
+        {
+            if (_isFinished)
+            {
+                return;
+            }
+
+            _isFinished = true;
+            LossCompleted?.Invoke();
+        }
     }
 }

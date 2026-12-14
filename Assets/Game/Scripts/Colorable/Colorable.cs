@@ -1,31 +1,45 @@
+using TankVsMonsters.Enums;
 using UnityEngine;
 
-public class Colorable : MonoBehaviour
+namespace TankVsMonsters.Visuals
 {
-    [SerializeField] private Renderer[] _renderers;
-
-    [SerializeField] private Material _redMaterial;
-    [SerializeField] private Material _blueMaterial;
-    [SerializeField] private Material _yellowMaterial;
-    [SerializeField] private Material _greenMaterial;
-
-    public void SetColor(GameColor color)
+    public class Colorable : MonoBehaviour
     {
-        Material material = GetMaterial(color);
+        [SerializeField] private Renderer[] _renderers;
 
-        foreach (Renderer renderer in _renderers)
-            renderer.sharedMaterial = material;
-    }
+        [SerializeField] private Material _redMaterial;
+        [SerializeField] private Material _blueMaterial;
+        [SerializeField] private Material _yellowMaterial;
+        [SerializeField] private Material _greenMaterial;
 
-    private Material GetMaterial(GameColor color)
-    {
-        return color switch
+        public void SetColor(GameColor color)
         {
-            GameColor.Red => _redMaterial,
-            GameColor.Blue => _blueMaterial,
-            GameColor.Yellow => _yellowMaterial,
-            GameColor.Green => _greenMaterial,
-            _ => null
-        };
+            Material material = GetMaterial(color);
+
+            if (material == null)
+            {
+                return;
+            }
+
+            foreach (Renderer targetRenderer in _renderers)
+            {
+                if (targetRenderer != null)
+                {
+                    targetRenderer.sharedMaterial = material;
+                }
+            }
+        }
+
+        private Material GetMaterial(GameColor color)
+        {
+            return color switch
+            {
+                GameColor.Red => _redMaterial,
+                GameColor.Blue => _blueMaterial,
+                GameColor.Yellow => _yellowMaterial,
+                GameColor.Green => _greenMaterial,
+                _ => null
+            };
+        }
     }
 }

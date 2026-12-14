@@ -1,37 +1,50 @@
-public class BulletSpawner : Spawner<Bullet>
+using TankVsMonsters.Bullets;
+using TankVsMonsters.Conveyors;
+using TankVsMonsters.Enums;
+
+namespace TankVsMonsters.Spawners
 {
-    public Bullet Spawn(GameColor color, Conveyor conveyor)
+    public class BulletSpawner : Spawner<Bullet>
     {
-        if (conveyor == null)
-            return null;
+        public Bullet Spawn(GameColor color, Conveyor conveyor)
+        {
+            if (conveyor == null)
+            {
+                return null;
+            }
 
-        Bullet bullet = Get();
+            Bullet bullet = Get();
 
-        bullet.SetRecycleHandler(ReturnToPool);
-        bullet.SetColor(color);
-        conveyor.Add(bullet);
+            bullet.SetRecycleHandler(ReturnToPool);
+            bullet.SetColor(color);
+            conveyor.Add(bullet);
 
-        return bullet;
-    }
+            return bullet;
+        }
 
-    protected override void OnSpawned(Bullet bullet)
-    {
-        bullet.PrepareForSpawn();
-    }
+        protected override void OnSpawned(Bullet bullet)
+        {
+            bullet.PrepareForSpawn();
+        }
 
-    protected override void OnReleased(Bullet bullet)
-    {
-        Conveyor conveyor = bullet.Conveyor;
+        protected override void OnReleased(Bullet bullet)
+        {
+            Conveyor conveyor = bullet.Conveyor;
 
-        if (conveyor != null)
-            conveyor.Remove(bullet);
+            if (conveyor != null)
+            {
+                conveyor.Remove(bullet);
+            }
 
-        bullet.PrepareForPool();
-    }
+            bullet.PrepareForPool();
+        }
 
-    private void ReturnToPool(Bullet bullet)
-    {
-        if (bullet != null)
-            Release(bullet);
+        private void ReturnToPool(Bullet bullet)
+        {
+            if (bullet != null)
+            {
+                Release(bullet);
+            }
+        }
     }
 }

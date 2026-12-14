@@ -1,23 +1,28 @@
 using UnityEngine.SceneManagement;
 
-public static class LevelCatalogIndex
+namespace TankVsMonsters.Levels
 {
-    private static LevelCatalog _catalog;
-
-    public static LevelCatalog Catalog
+    public static class LevelCatalogIndex
     {
-        get => _catalog;
-        set => _catalog = value;
-    }
+        private static LevelCatalog s_catalog;
 
-    public static int CurrentLevelIndex
-    {
-        get
+        public static LevelCatalog Catalog
         {
-            if (_catalog == null)
-                return -1;
+            get => s_catalog;
+            set => s_catalog = value;
+        }
 
-            return _catalog.GetLevelIndex(SceneManager.GetActiveScene().name);
+        public static int CurrentLevelIndex
+        {
+            get
+            {
+                if (s_catalog == null)
+                {
+                    return -1;
+                }
+
+                return s_catalog.GetLevelIndex(SceneManager.GetActiveScene().name);
+            }
         }
     }
 }

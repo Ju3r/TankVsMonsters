@@ -1,89 +1,117 @@
+using TankVsMonsters.Routes;
+using TankVsMonsters.Splines;
 using UnityEngine;
-using UnityEngine.Splines;
+using SplineContainer = UnityEngine.Splines.SplineContainer;
 
-[DisallowMultipleComponent]
-public class TankTrack : SplinePath
+namespace TankVsMonsters.Tanks
 {
-    [SerializeField] private SplineContainer _spline;
-    [SerializeField] private int _distanceSamples = 256;
-    [SerializeField] private bool _moveForwardAlongSpline = true;
-    [SerializeField] private float _minimumDistanceBetweenTanks = 2f;
-
-    private readonly RouteOccupancy _occupancy = new();
-
-    public float MinimumDistanceBetweenTanks => _minimumDistanceBetweenTanks;
-
-    public override bool IsReady => base.IsReady && GetSpline().Spline.Closed;
-
-    private float DirectionSign => _moveForwardAlongSpline ? 1f : -1f;
-
-    protected override SplineContainer GetSpline() => _spline;
-
-    protected override int GetDistanceSamples() => _distanceSamples;
-
-    protected override bool GetLoop() => true;
-
-    public override Vector3 EvaluateForward(float distance)
+    [DisallowMultipleComponent]
+    public class TankTrack : SplinePath
     {
-        return base.EvaluateForward(distance) * DirectionSign;
-    }
+        [SerializeField] private SplineContainer _spline;
+        [SerializeField] private int _distanceSamples = 256;
+        [SerializeField] private bool _moveForwardAlongSpline = true;
+        [SerializeField] private float _minimumDistanceBetweenTanks = 2f;
 
-    public Vector3 EvaluatePositionAtProgress(float progress)
-    {
-        EnsureDistanceCache();
+        private readonly RouteOccupancy _occupancy = new();
 
-        return DistanceCache == null ? transform.position : DistanceCache.EvaluatePosition(progress, Loop);
-    }
+        public float MinimumDistanceBetweenTanks => _minimumDistanceBetweenTanks;
 
-    public Vector3 EvaluateForwardAtProgress(float progress)
-    {
-        EnsureDistanceCache();
+        public override bool IsReady => base.IsReady && GetSpline().Spline.Closed;
 
-        if (DistanceCache == null)
-            return transform.forward;
+        private float DirectionSign => _moveForwardAlongSpline ? 1f : -1f;
 
-        return DistanceCache.EvaluateForward(progress, Loop) * DirectionSign;
-    }
+        protected override SplineContainer GetSpline()
+        {
+            return _spline;
+        }
 
-    private void OnDisable()
-    {
-        _occupancy.Clear();
-    }
+        protected override int GetDistanceSamples()
+        {
+            return _distanceSamples;
+        }
 
-    public bool TryEnter(TankMovement tankMovement, float progress, out float acceptedProgress)
-    {
-        acceptedProgress = 0f;
+        protected override bool GetLoop()
+        {
+            return true;
+        }
 
-        if (tankMovement == null || IsReady == false)
-            return false;
+        public override Vector3 EvaluateForward(float distance)
+        {
+            return base.EvaluateForward(distance) * DirectionSign;
+        }
 
-        float normalizedProgress = Mathf.Repeat(progress, 1f);
-        float entryDistance = ProgressToDistance(normalizedProgress);
+        public Vector3 EvaluatePositionAtProgress(float progress)
+        {
+            EnsureDistanceCache();
 
-        if (_occupancy.TryEnterLoop(tankMovement, entryDistance, MinimumDistanceBetweenTanks, Length, out float acceptedDistance) == false)
-            return false;
+            return DistanceCache == null ? transform.position : DistanceCache.EvaluatePosition(progress, Loop);
+        }
 
-        acceptedProgress = DistanceToProgress(acceptedDistance);
+        public Vector3 EvaluateForwardAtProgress(float progress)
+        {
+            EnsureDistanceCache();
 
-        return true;
-    }
+            if (DistanceCache == null)
+            {
+                return transform.forward;
+            }
 
-    public float Move(TankMovement tankMovement, float requestedDistance, out float progress)
-    {
-        progress = 0f;
+            return DistanceCache.EvaluateForward(progress, Loop) * DirectionSign;
+        }
 
-        if (tankMovement == null || IsReady == false)
-            return 0f;
+        public bool TryEnter(TankMovement tankMovement, float progress, out float acceptedProgress)
+        {
+            acceptedProgress = 0f;
 
-        float movedDistance = _occupancy.MoveLoop(tankMovement, requestedDistance, MinimumDistanceBetweenTanks, Length, _moveForwardAlongSpline, out float currentDistance);
+            if (tankMovement == null || IsReady == false)
+            {
+                return false;
+            }
 
-        progress = DistanceToProgress(currentDistance);
+            float normalizedProgress = Mathf.Repeat(progress, 1f);
+            float entryDistance = ProgressToDistance(normalizedProgress);
 
-        return movedDistance;
-    }
+            if (_occupancy.TryEnterLoop(tankMovement, entryDistance, MinimumDistanceBetweenTanks, Length, out float acceptedDistance) == false)
+            {
+                return false;
+            }
 
-    public void Leave(TankMovement tankMovement)
-    {
-        _occupancy.Leave(tankMovement);
+            acceptedProgress = DistanceToProgress(acceptedDistance);
+
+            return true;
+        }
+
+        public float Move(TankMovement tankMovement, float requestedDistance, out float progress)
+        {
+            progress = 0f;
+
+            if (tankMovement == null || IsReady == false)
+            {
+                return 0f;
+            }
+
+            float movedDistance = _occupancy.MoveLoop(
+                tankMovement,
+                requestedDistance,
+                MinimumDistanceBetweenTanks,
+                Length,
+                _moveForwardAlongSpline,
+                out float currentDistance);
+
+            progress = DistanceToProgress(currentDistance);
+
+            return movedDistance;
+        }
+
+        public void Leave(TankMovement tankMovement)
+        {
+            _occupancy.Leave(tankMovement);
+        }
+
+        private void OnDisable()
+        {
+            _occupancy.Clear();
+        }
     }
 }

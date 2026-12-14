@@ -1,7 +1,10 @@
-public enum GameColor
+namespace TankVsMonsters.Enums
 {
-    Red,
-    Blue,
-    Yellow,
-    Green
+    public enum GameColor
+    {
+        Red,
+        Blue,
+        Yellow,
+        Green
+    }
 }

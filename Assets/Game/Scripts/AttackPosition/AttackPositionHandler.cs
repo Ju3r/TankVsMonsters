@@ -1,27 +1,35 @@
+using TankVsMonsters.Tanks;
 using UnityEngine;
 
-[DisallowMultipleComponent]
-public class AttackPositionHandler : MonoBehaviour
+namespace TankVsMonsters.AttackPositions
 {
-    [SerializeField] private AttackPosition[] _positions;
-
-    public bool TryReserveFirstFree(Tank tank, out AttackPosition attackPosition)
+    [DisallowMultipleComponent]
+    public class AttackPositionHandler : MonoBehaviour
     {
-        attackPosition = null;
+        [SerializeField] private AttackPosition[] _positions;
 
-        if (tank == null || _positions == null)
-            return false;
-
-        foreach (AttackPosition position in _positions)
+        public bool TryReserveFirstFree(Tank tank, out AttackPosition attackPosition)
         {
-            if (position == null || position.IsReady == false || position.TryReserve(tank) == false)
-                continue;
+            attackPosition = null;
 
-            attackPosition = position;
+            if (tank == null || _positions == null)
+            {
+                return false;
+            }
 
-            return true;
+            foreach (AttackPosition position in _positions)
+            {
+                if (position == null || position.IsReady == false || position.TryReserve(tank) == false)
+                {
+                    continue;
+                }
+
+                attackPosition = position;
+
+                return true;
+            }
+
+            return false;
         }
-
-        return false;
     }
 }

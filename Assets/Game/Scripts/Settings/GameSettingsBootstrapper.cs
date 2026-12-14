@@ -1,22 +1,29 @@
 using UnityEngine;
 using UnityEngine.Audio;
 
-[DisallowMultipleComponent]
-public class GameSettingsBootstrapper : MonoBehaviour
+namespace TankVsMonsters.Settings
 {
-    [SerializeField] private AudioMixer _mixer;
-    [SerializeField] private bool _keepBetweenScenes = true;
-
-    private void Awake()
+    [DisallowMultipleComponent]
+    public class GameSettingsBootstrapper : MonoBehaviour
     {
-        if (_keepBetweenScenes)
-            DontDestroyOnLoad(gameObject);
+        [SerializeField] private AudioMixer _mixer;
+        [SerializeField] private bool _keepBetweenScenes = true;
 
-        GameSettings settings = GameSettings.Instance;
+        private void Awake()
+        {
+            if (_keepBetweenScenes)
+            {
+                DontDestroyOnLoad(gameObject);
+            }
 
-        if (_mixer != null)
-            settings.ConfigureMixer(_mixer);
+            GameSettings settings = GameSettings.Instance;
 
-        settings.ApplyVolumes();
+            if (_mixer != null)
+            {
+                settings.ConfigureMixer(_mixer);
+            }
+
+            settings.ApplyVolumes();
+        }
     }
 }

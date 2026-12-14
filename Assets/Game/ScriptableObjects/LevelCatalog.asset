@@ -14,6 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _levels:
   - _levelName: "\u0423\u0420\u041E\u0412\u0415\u041D\u042C 1"
+    _englishLevelName: LEVEL 1
+    _turkishLevelName: "B\u00d6L\u00dcM 1"
     _sceneName: Level_1
   - _levelName: "\u0423\u0420\u041E\u0412\u0415\u041D\u042C 2"
+    _englishLevelName: LEVEL 2
+    _turkishLevelName: "B\u00d6L\u00dcM 2"
     _sceneName: Level_2

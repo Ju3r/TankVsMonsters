@@ -1,30 +1,37 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-public class StarRatingView : MonoBehaviour
+namespace TankVsMonsters.UI
 {
-    [SerializeField] private Image[] _stars;
-    [SerializeField] private Material _filledMaterial;
-    [SerializeField] private Material _emptyMaterial;
-
-    public void Set(int filledCount)
+    public class StarRatingView : MonoBehaviour
     {
-        if (_stars == null)
-            return;
+        [SerializeField] private Image[] _stars;
+        [SerializeField] private Sprite _filledSprite;
+        [SerializeField] private Sprite _emptySprite;
 
-        int clamped = Mathf.Clamp(filledCount, 0, _stars.Length);
-
-        for (int i = 0; i < _stars.Length; i++)
+        public void Set(int filledCount)
         {
-            if (_stars[i] == null)
-                continue;
+            if (_stars == null)
+            {
+                return;
+            }
 
-            _stars[i].material = i < clamped ? _filledMaterial : _emptyMaterial;
+            int clampedCount = Mathf.Clamp(filledCount, 0, _stars.Length);
+
+            for (int i = 0; i < _stars.Length; i++)
+            {
+                if (_stars[i] == null)
+                {
+                    continue;
+                }
+
+                _stars[i].sprite = i < clampedCount ? _filledSprite : _emptySprite;
+            }
         }
-    }
 
-    public void Activate()
-    {
-        gameObject.SetActive(true);
+        public void Activate()
+        {
+            gameObject.SetActive(true);
+        }
     }
 }

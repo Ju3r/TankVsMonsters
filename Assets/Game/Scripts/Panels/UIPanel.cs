@@ -1,24 +1,31 @@
 using UnityEngine;
 
-public class UIPanel : MonoBehaviour
+namespace TankVsMonsters.UI.Panels
 {
-    public bool IsVisible => isActiveAndEnabled;
-
-    public void Show()
+    public class UIPanel : MonoBehaviour
     {
-        gameObject.SetActive(true);
+        public bool IsVisible => isActiveAndEnabled;
 
-        OnShown();
+        public void Show()
+        {
+            gameObject.SetActive(true);
+
+            OnShown();
+        }
+
+        public void Hide()
+        {
+            OnHidden();
+
+            gameObject.SetActive(false);
+        }
+
+        protected virtual void OnShown()
+        {
+        }
+
+        protected virtual void OnHidden()
+        {
+        }
     }
-
-    public void Hide()
-    {
-        OnHidden();
-
-        gameObject.SetActive(false);
-    }
-
-    protected virtual void OnShown() { }
-
-    protected virtual void OnHidden() { }
 }

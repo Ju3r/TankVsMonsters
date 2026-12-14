@@ -1,25 +1,33 @@
-public static class MenuNavigator
+using TankVsMonsters.Levels;
+using TankVsMonsters.Settings;
+
+namespace TankVsMonsters.Navigation
 {
-    public static void LoadMainMenu()
+    public static class MenuNavigator
     {
-        SceneLoader.Load(DefaultGameSettings.MainMenuSceneName);
-    }
+        public static void LoadMainMenu()
+        {
+            SceneLoader.Load(DefaultGameSettings.MainMenuSceneName);
+        }
 
-    public static void LoadSettingsMenu()
-    {
-        SceneLoader.Load(DefaultGameSettings.SettingsSceneName);
-    }
+        public static void LoadSettingsMenu()
+        {
+            SceneLoader.Load(DefaultGameSettings.SettingsSceneName);
+        }
 
-    public static void LoadLevelSelect()
-    {
-        SceneLoader.Load(DefaultGameSettings.LevelSelectSceneName);
-    }
+        public static void LoadLevelSelect()
+        {
+            SceneLoader.Load(DefaultGameSettings.LevelSelectSceneName);
+        }
 
-    public static void LoadLevel(LevelDescriptor level)
-    {
-        if (level == null || level.IsPlayable == false)
-            return;
+        public static void LoadLevel(LevelDescriptor level)
+        {
+            if (level == null || level.IsPlayable == false)
+            {
+                return;
+            }
 
-        SceneLoader.Load(level.SceneName);
+            SceneLoader.Load(level.SceneName);
+        }
     }
 }

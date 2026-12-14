@@ -1,114 +1,130 @@
 using System;
+using TankVsMonsters.Audio;
+using TankVsMonsters.Core;
+using TankVsMonsters.Enums;
+using TankVsMonsters.Splines;
+using TankVsMonsters.Visuals;
 using UnityEngine;
 using UnityEngine.Splines;
 
-[RequireComponent(typeof(Colorable), typeof(SplineMover))]
-public class Enemy : PoolObject
+namespace TankVsMonsters.Enemies
 {
-    private Colorable _colorable;
-    private SplineMover _splineMover;
-    private bool _isTargetable;
-
-    public event Action<Enemy> Died;
-    public event Action<Enemy> ReachedEnd;
-
-    public GameColor Color { get; private set; }
-
-    public float Progress => _splineMover.Progress;
-
-    public bool IsTargetable => _isTargetable && gameObject.activeInHierarchy;
-
-    private void Awake()
+    [RequireComponent(typeof(Colorable), typeof(SplineMover))]
+    public class Enemy : PoolObject
     {
-        _colorable = GetComponent<Colorable>();
-        _splineMover = GetComponent<SplineMover>();
-    }
+        private Colorable _colorable;
+        private SplineMover _splineMover;
+        private bool _isTargetable;
 
-    private void OnEnable()
-    {
-        _splineMover.ReachedEnd += OnReachedEnd;
-    }
+        public event Action<Enemy> DeathCompleted;
+        public event Action<Enemy> EndReached;
+        public event Action<GameColor> ColorChanged;
 
-    private void OnDisable()
-    {
-        _splineMover.ReachedEnd -= OnReachedEnd;
-        _splineMover.TargetReached -= OnRewindComplete;
-    }
+        public GameColor Color { get; private set; }
 
-    public void SetColor(GameColor color)
-    {
-        Color = color;
-        _colorable.SetColor(color);
-    }
+        public float Progress => _splineMover.Progress;
 
-    public void SetSpline(SplineContainer spline)
-    {
-        _splineMover.SetSpline(spline);
-    }
+        public bool IsTargetable => _isTargetable && gameObject.activeInHierarchy;
 
-    public void SetProgress(float progress)
-    {
-        _splineMover.SetProgress(progress);
-    }
+        private void Awake()
+        {
+            _colorable = GetComponent<Colorable>();
+            _splineMover = GetComponent<SplineMover>();
+        }
 
-    public void StartMovement()
-    {
-        _splineMover.StartMovement();
-    }
+        private void OnEnable()
+        {
+            _splineMover.EndReached += OnSplineEndReached;
+        }
 
-    public void StopMovement()
-    {
-        _splineMover.StopMovement();
-    }
+        private void OnDisable()
+        {
+            _splineMover.EndReached -= OnSplineEndReached;
+            _splineMover.TargetReached -= OnRewindCompleted;
+        }
 
-    public void Rewind(float progress, float speed)
-    {
-        _splineMover.TargetReached -= OnRewindComplete;
-        _splineMover.TargetReached += OnRewindComplete;
-        _splineMover.MoveToProgress(progress, speed);
-    }
+        public void SetColor(GameColor color)
+        {
+            Color = color;
+            _colorable.SetColor(color);
 
-    public void PrepareForSpawn()
-    {
-        _isTargetable = true;
-    }
+            ColorChanged?.Invoke(color);
+        }
 
-    public void PrepareForPool()
-    {
-        _isTargetable = false;
-        _splineMover.TargetReached -= OnRewindComplete;
-        StopMovement();
-    }
+        public void SetSpline(SplineContainer spline)
+        {
+            _splineMover.SetSpline(spline);
+        }
 
-    public void Die()
-    {
-        if (IsTargetable == false)
-            return;
+        public void SetProgress(float progress)
+        {
+            _splineMover.SetProgress(progress);
+        }
 
-        _isTargetable = false;
-        StopMovement();
-        Died?.Invoke(this);
-    }
+        public void StartMovement()
+        {
+            _splineMover.StartMovement();
+        }
 
-    public override void Deactivate()
-    {
-        PrepareForPool();
+        public void StopMovement()
+        {
+            _splineMover.StopMovement();
+        }
 
-        base.Deactivate();
-    }
+        public void Rewind(float progress, float speed)
+        {
+            _splineMover.TargetReached -= OnRewindCompleted;
+            _splineMover.TargetReached += OnRewindCompleted;
+            _splineMover.MoveToProgress(progress, speed);
+        }
 
-    private void OnReachedEnd()
-    {
-        if (IsTargetable == false)
-            return;
+        public void PrepareForSpawn()
+        {
+            _isTargetable = true;
+        }
 
-        _isTargetable = false;
-        ReachedEnd?.Invoke(this);
-    }
+        public void PrepareForPool()
+        {
+            _isTargetable = false;
+            _splineMover.TargetReached -= OnRewindCompleted;
+            StopMovement();
+        }
 
-    private void OnRewindComplete()
-    {
-        _splineMover.TargetReached -= OnRewindComplete;
-        StartMovement();
+        public void Die()
+        {
+            if (IsTargetable == false)
+            {
+                return;
+            }
+
+            _isTargetable = false;
+            StopMovement();
+            GameAudio.Play(SoundEffect.Monster);
+            DeathCompleted?.Invoke(this);
+        }
+
+        public override void Deactivate()
+        {
+            PrepareForPool();
+
+            base.Deactivate();
+        }
+
+        private void OnSplineEndReached()
+        {
+            if (IsTargetable == false)
+            {
+                return;
+            }
+
+            _isTargetable = false;
+            EndReached?.Invoke(this);
+        }
+
+        private void OnRewindCompleted()
+        {
+            _splineMover.TargetReached -= OnRewindCompleted;
+            StartMovement();
+        }
     }
 }

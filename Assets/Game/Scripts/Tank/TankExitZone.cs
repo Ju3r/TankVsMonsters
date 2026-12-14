@@ -1,22 +1,43 @@
+using TankVsMonsters.AttackPositions;
+using TankVsMonsters.Enums;
 using UnityEngine;
 
-public class TankExitZone : MonoBehaviour
+namespace TankVsMonsters.Tanks
 {
-    [SerializeField] private AttackPositionHandler _attackPositionHandler;
-
-    private void OnTriggerEnter(Collider other)
+    public class TankExitZone : MonoBehaviour
     {
-        Tank tank = other.GetComponentInParent<Tank>();
+        [SerializeField] private AttackPositionHandler _attackPositionHandler;
 
-        if (tank == null || tank.State != TankState.SeekingExit || _attackPositionHandler == null)
-            return;
+        private void OnTriggerEnter(Collider other)
+        {
+            TryTakeExit(other);
+        }
 
-        if (_attackPositionHandler.TryReserveFirstFree(tank, out AttackPosition attackPosition) == false)
-            return;
+        private void OnTriggerStay(Collider other)
+        {
+            TryTakeExit(other);
+        }
 
-        if (tank.TryMoveToAttackPosition(attackPosition))
-            return;
+        private void TryTakeExit(Collider other)
+        {
+            Tank tank = other.GetComponentInParent<Tank>();
 
-        attackPosition.Release(tank);
+            if (tank == null || tank.State != TankState.SeekingExit || _attackPositionHandler == null)
+            {
+                return;
+            }
+
+            if (_attackPositionHandler.TryReserveFirstFree(tank, out AttackPosition attackPosition) == false)
+            {
+                return;
+            }
+
+            if (tank.TryMoveToAttackPosition(attackPosition))
+            {
+                return;
+            }
+
+            attackPosition.Release(tank);
+        }
     }
 }

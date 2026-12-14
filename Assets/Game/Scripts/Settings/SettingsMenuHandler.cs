@@ -1,38 +1,51 @@
+using TankVsMonsters.Navigation;
+using TankVsMonsters.UI.Panels;
 using UnityEngine;
 
-[DisallowMultipleComponent]
-public class SettingsMenuHandler : MonoBehaviour
+namespace TankVsMonsters.Settings
 {
-    [SerializeField] private SettingsPanel _settingsPanel;
-
-    private void OnEnable()
+    [DisallowMultipleComponent]
+    public class SettingsMenuHandler : MonoBehaviour
     {
-        if (_settingsPanel != null)
-            _settingsPanel.BackRequested += OnBackRequested;
-    }
+        [SerializeField] private SettingsPanel _settingsPanel;
 
-    private void OnDisable()
-    {
-        if (_settingsPanel != null)
-            _settingsPanel.BackRequested -= OnBackRequested;
-    }
+        private void OnEnable()
+        {
+            if (_settingsPanel != null)
+            {
+                _settingsPanel.BackRequested += OnBackRequested;
+            }
+        }
 
-    private void Start()
-    {
-        Time.timeScale = 1f;
+        private void OnDisable()
+        {
+            if (_settingsPanel != null)
+            {
+                _settingsPanel.BackRequested -= OnBackRequested;
+            }
+        }
 
-        if (_settingsPanel != null)
-            _settingsPanel.Show();
-    }
+        private void Start()
+        {
+            Time.timeScale = 1f;
 
-    private void Update()
-    {
-        if (Input.GetKeyDown(KeyCode.Escape))
-            OnBackRequested();
-    }
+            if (_settingsPanel != null)
+            {
+                _settingsPanel.Show();
+            }
+        }
 
-    private void OnBackRequested()
-    {
-        MenuNavigator.LoadMainMenu();
+        private void Update()
+        {
+            if (UnityEngine.Input.GetKeyDown(KeyCode.Escape))
+            {
+                OnBackRequested();
+            }
+        }
+
+        private void OnBackRequested()
+        {
+            MenuNavigator.LoadMainMenu();
+        }
     }
 }

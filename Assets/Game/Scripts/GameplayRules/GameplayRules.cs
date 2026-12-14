@@ -1,6 +1,9 @@
-public static class GameplayRules
+namespace TankVsMonsters.Core
 {
-    public const int TankAmmoCapacity = 6;
-    public const int BaseLives = 3;
-    public const int MaxStars = 3;
+    public static class GameplayRules
+    {
+        public const int TankAmmoCapacity = 6;
+        public const int BaseLives = 3;
+        public const int MaxStars = 3;
+    }
 }

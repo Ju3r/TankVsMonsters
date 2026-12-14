@@ -1,151 +1,203 @@
 using System.Collections.Generic;
+using TankVsMonsters.Conveyors;
+using TankVsMonsters.Core;
+using TankVsMonsters.Enemies;
+using TankVsMonsters.Enums;
+using TankVsMonsters.Gameplay;
+using TankVsMonsters.Spawners;
+using TankVsMonsters.Tanks;
 using UnityEngine;
 using UnityEngine.Splines;
 
-public class Level : MonoBehaviour
+namespace TankVsMonsters.Levels
 {
-    [SerializeField] private LevelConfigurator _levelConfigurator;
-    [SerializeField] private Base _base;
-    [SerializeField] private EnemySpawner _enemySpawner;
-    [SerializeField] private TankSpawner _tankSpawner;
-    [SerializeField] private BulletSpawner _bulletSpawner;
-    [SerializeField] private Conveyor[] _conveyors;
-    [SerializeField] private SplineContainer _splineContainer;
-    [SerializeField] private GameSession _gameSession;
-    [SerializeField] private ReviveService _reviveService;
-
-    private readonly List<Tank> _spawnedTanks = new();
-
-    private void OnEnable()
+    public class Level : MonoBehaviour
     {
-        _enemySpawner.ReachedBase += OnEnemyReachedBase;
-    }
+        [SerializeField] private LevelConfigurator _levelConfigurator;
+        [SerializeField] private GameObject _layoutPreview;
+        [SerializeField] private Base _base;
+        [SerializeField] private EnemySpawner _enemySpawner;
+        [SerializeField] private TankSpawner _tankSpawner;
+        [SerializeField] private BulletSpawner _bulletSpawner;
+        [SerializeField] private Conveyor[] _conveyors;
+        [SerializeField] private SplineContainer _splineContainer;
+        [SerializeField] private GameSession _gameSession;
+        [SerializeField] private ReviveService _reviveService;
 
-    private void OnDisable()
-    {
-        _enemySpawner.ReachedBase -= OnEnemyReachedBase;
+        private readonly List<Tank> _spawnedTanks = new();
 
-        foreach (Tank tank in _spawnedTanks)
-            UnsubscribeTank(tank);
-
-        _spawnedTanks.Clear();
-    }
-
-    private void Start()
-    {
-        SpawnLevel();
-    }
-
-    private void SpawnLevel()
-    {
-        if (_levelConfigurator == null)
-            return;
-
-        List<GameColor> monsterOrder = _levelConfigurator.BuildMonsterOrder();
-
-        SpawnEnemies(monsterOrder);
-        SpawnTanks(_levelConfigurator.BuildTankOrder());
-        SpawnBullets(_levelConfigurator.BuildConveyorBulletOrders());
-
-        InitializeServices(monsterOrder.Count);
-    }
-
-    private void SpawnEnemies(List<GameColor> order)
-    {
-        if (_enemySpawner == null)
-            return;
-
-        for (int i = 0; i < order.Count; i++)
-            _enemySpawner.Spawn(order[i], _splineContainer, i, order.Count);
-    }
-
-    private void SpawnTanks(List<GameColor> order)
-    {
-        if (_tankSpawner == null)
-            return;
-
-        foreach (GameColor color in order)
+        private void OnEnable()
         {
-            Tank tank = _tankSpawner.Spawn(color);
-
-            if (tank != null)
+            if (_enemySpawner != null)
             {
-                _spawnedTanks.Add(tank);
-                SubscribeTank(tank);
+                _enemySpawner.BaseReached += OnEnemyBaseReached;
             }
         }
-    }
 
-    private void SpawnBullets(List<List<GameColor>> orders)
-    {
-        if (_bulletSpawner == null)
-            return;
-
-        if (_conveyors == null || _conveyors.Length != _levelConfigurator.ConveyorCount)
-            return;
-
-        int count = Mathf.Min(orders.Count, _conveyors.Length);
-
-        for (int conveyorIndex = 0; conveyorIndex < count; conveyorIndex++)
+        private void OnDisable()
         {
-            List<GameColor> order = orders[conveyorIndex];
+            if (_enemySpawner != null)
+            {
+                _enemySpawner.BaseReached -= OnEnemyBaseReached;
+            }
+
+            foreach (Tank tank in _spawnedTanks)
+            {
+                UnsubscribeTank(tank);
+            }
+
+            _spawnedTanks.Clear();
+        }
+
+        private void Start()
+        {
+            if (_layoutPreview != null)
+            {
+                _layoutPreview.SetActive(false);
+            }
+
+            SpawnLevel();
+        }
+
+        private void SpawnLevel()
+        {
+            if (_levelConfigurator == null)
+            {
+                return;
+            }
+
+            List<GameColor> monsterOrder = _levelConfigurator.BuildMonsterOrder();
+
+            SpawnEnemies(monsterOrder);
+            SpawnTanks(_levelConfigurator.BuildTankOrder());
+            SpawnBullets(_levelConfigurator.BuildConveyorBulletOrders());
+
+            InitializeServices();
+        }
+
+        private void SpawnEnemies(List<GameColor> order)
+        {
+            if (_enemySpawner == null)
+            {
+                return;
+            }
+
+            _enemySpawner.SpawnAll(order, _splineContainer);
+        }
+
+        private void SpawnTanks(List<GameColor> order)
+        {
+            if (_tankSpawner == null)
+            {
+                return;
+            }
 
             foreach (GameColor color in order)
-                _bulletSpawner.Spawn(color, _conveyors[conveyorIndex]);
+            {
+                Tank tank = _tankSpawner.Spawn(color);
+
+                if (tank != null)
+                {
+                    _spawnedTanks.Add(tank);
+                    SubscribeTank(tank);
+                }
+            }
         }
-    }
 
-    private void InitializeServices(int totalMonsters)
-    {
-        if (_gameSession != null)
-            _gameSession.Initialize(_base, _enemySpawner, totalMonsters, ResolveLevelIndex());
+        private void SpawnBullets(List<List<GameColor>> orders)
+        {
+            if (_bulletSpawner == null)
+            {
+                return;
+            }
 
-        if (_reviveService != null)
-            _reviveService.Initialize(_base, _enemySpawner);
-    }
+            if (_conveyors == null || _conveyors.Length != _levelConfigurator.ConveyorCount)
+            {
+                return;
+            }
 
-    private int ResolveLevelIndex()
-    {
-        return LevelCatalogIndex.CurrentLevelIndex;
-    }
+            int count = Mathf.Min(orders.Count, _conveyors.Length);
 
-    private void SubscribeTank(Tank tank)
-    {
-        tank.ReadyToAttack += OnTankReadyToAttack;
-        tank.CompletedAttackCycle += OnTankCompletedAttackCycle;
-    }
+            for (int conveyorIndex = 0; conveyorIndex < count; conveyorIndex++)
+            {
+                List<GameColor> order = orders[conveyorIndex];
 
-    private void UnsubscribeTank(Tank tank)
-    {
-        tank.ReadyToAttack -= OnTankReadyToAttack;
-        tank.CompletedAttackCycle -= OnTankCompletedAttackCycle;
-    }
+                foreach (GameColor color in order)
+                {
+                    _bulletSpawner.Spawn(color, _conveyors[conveyorIndex]);
+                }
+            }
+        }
 
-    private void OnTankReadyToAttack(Tank tank)
-    {
-        if (tank == null || _enemySpawner == null)
-            return;
+        private void InitializeServices()
+        {
+            if (_gameSession != null)
+            {
+                _gameSession.Initialize(_base, _enemySpawner, ResolveLevelIndex());
+            }
 
-        if (tank.Controller != null && tank.Controller.TryBeginAttack(_enemySpawner))
-            return;
+            if (_reviveService != null)
+            {
+                _reviveService.Initialize(_base, _enemySpawner);
+            }
+        }
 
-        tank.LeaveAttackPosition();
-    }
+        private int ResolveLevelIndex()
+        {
+            return LevelCatalogIndex.CurrentLevelIndex;
+        }
 
-    private void OnTankCompletedAttackCycle(Tank tank)
-    {
-        if (tank == null)
-            return;
+        private void SubscribeTank(Tank tank)
+        {
+            tank.AttackReadied += OnTankAttackReadied;
+            tank.AttackCycleCompleted += OnTankAttackCycleCompleted;
+        }
 
-        UnsubscribeTank(tank);
-        _spawnedTanks.Remove(tank);
-    }
+        private void UnsubscribeTank(Tank tank)
+        {
+            if (tank == null)
+            {
+                return;
+            }
 
-    private void OnEnemyReachedBase(Enemy enemy)
-    {
-        if (_base == null)
-            return;
+            tank.AttackReadied -= OnTankAttackReadied;
+            tank.AttackCycleCompleted -= OnTankAttackCycleCompleted;
+        }
 
-        _base.TakeHit();
+        private void OnTankAttackReadied(Tank tank)
+        {
+            if (tank == null || _enemySpawner == null)
+            {
+                return;
+            }
+
+            if (tank.Controller != null && tank.Controller.TryBeginAttack(_enemySpawner))
+            {
+                return;
+            }
+
+            tank.LeaveAttackPosition();
+        }
+
+        private void OnTankAttackCycleCompleted(Tank tank)
+        {
+            if (tank == null)
+            {
+                return;
+            }
+
+            UnsubscribeTank(tank);
+            _spawnedTanks.Remove(tank);
+        }
+
+        private void OnEnemyBaseReached(Enemy enemy)
+        {
+            if (_base == null)
+            {
+                return;
+            }
+
+            _base.TakeHit();
+        }
     }
 }

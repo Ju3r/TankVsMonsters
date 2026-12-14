@@ -1,44 +1,54 @@
 using System;
+using TankVsMonsters.Audio;
 using UnityEngine;
 
-[DisallowMultipleComponent]
-public class Base : MonoBehaviour
+namespace TankVsMonsters.Core
 {
-    public event Action<int, int> LivesChanged;
-    public event Action Destroyed;
-
-    public int Lives { get; private set; }
-
-    public int MaxLives => GameplayRules.BaseLives;
-
-    public bool IsDestroyed => Lives <= 0;
-
-    private void Awake()
+    [DisallowMultipleComponent]
+    public class Base : MonoBehaviour
     {
-        ResetLives();
-    }
+        public event Action<int, int> LivesChanged;
+        public event Action Destroyed;
 
-    public void ResetLives()
-    {
-        Lives = Mathf.Max(0, MaxLives);
+        public int Lives { get; private set; }
 
-        LivesChanged?.Invoke(Lives, MaxLives);
-    }
+        public int MaxLives => GameplayRules.BaseLives;
 
-    public bool TakeHit(int damage = 1)
-    {
-        if (damage <= 0 || IsDestroyed)
-            return false;
+        public bool IsDestroyed => Lives <= 0;
 
-        Lives = Mathf.Max(0, Lives - damage);
+        private void Awake()
+        {
+            ResetLives();
+        }
 
-        LivesChanged?.Invoke(Lives, MaxLives);
+        public void ResetLives()
+        {
+            Lives = Mathf.Max(0, MaxLives);
 
-        if (IsDestroyed == false)
+            LivesChanged?.Invoke(Lives, MaxLives);
+        }
+
+        public bool TakeHit(int damage = 1)
+        {
+            if (damage <= 0 || IsDestroyed)
+            {
+                return false;
+            }
+
+            Lives = Mathf.Max(0, Lives - damage);
+
+            GameAudio.Play(SoundEffect.Damage);
+
+            LivesChanged?.Invoke(Lives, MaxLives);
+
+            if (IsDestroyed == false)
+            {
+                return true;
+            }
+
+            Destroyed?.Invoke();
+
             return true;
-
-        Destroyed?.Invoke();
-
-        return true;
+        }
     }
 }

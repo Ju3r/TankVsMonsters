@@ -1,60 +1,78 @@
+using TankVsMonsters.Levels;
+using TankVsMonsters.Navigation;
+using TankVsMonsters.UI.Panels;
 using UnityEngine;
 using UnityEngine.UI;
 
-[DisallowMultipleComponent]
-public class LevelSelectMenuHandler : MonoBehaviour
+namespace TankVsMonsters.UI
 {
-    [SerializeField] private LevelSelectPanel _levelSelectPanel;
-    [SerializeField] private LevelCatalog _catalog;
-    [SerializeField] private Button _backButton;
-
-    private void OnEnable()
+    [DisallowMultipleComponent]
+    public class LevelSelectMenuHandler : MonoBehaviour
     {
-        if (_levelSelectPanel != null)
-            _levelSelectPanel.LevelSelected += OnLevelSelected;
+        [SerializeField] private LevelSelectPanel _levelSelectPanel;
+        [SerializeField] private LevelCatalog _catalog;
+        [SerializeField] private Button _backButton;
 
-        if (_backButton != null)
-            _backButton.onClick.AddListener(OnBackClicked);
-    }
-
-    private void OnDisable()
-    {
-        if (_levelSelectPanel != null)
-            _levelSelectPanel.LevelSelected -= OnLevelSelected;
-
-        if (_backButton != null)
-            _backButton.onClick.RemoveListener(OnBackClicked);
-    }
-
-    private void Start()
-    {
-        LevelCatalogIndex.Catalog = _catalog;
-
-        Time.timeScale = 1f;
-
-        if (_levelSelectPanel != null)
+        private void OnEnable()
         {
-            _levelSelectPanel.Refresh();
-            _levelSelectPanel.Show();
+            if (_levelSelectPanel != null)
+            {
+                _levelSelectPanel.LevelSelected += OnLevelSelected;
+            }
+
+            if (_backButton != null)
+            {
+                _backButton.onClick.AddListener(OnBackClicked);
+            }
         }
-    }
 
-    private void Update()
-    {
-        if (Input.GetKeyDown(KeyCode.Escape))
-            OnBackClicked();
-    }
+        private void OnDisable()
+        {
+            if (_levelSelectPanel != null)
+            {
+                _levelSelectPanel.LevelSelected -= OnLevelSelected;
+            }
 
-    private void OnLevelSelected(int levelIndex)
-    {
-        if (_catalog == null)
-            return;
+            if (_backButton != null)
+            {
+                _backButton.onClick.RemoveListener(OnBackClicked);
+            }
+        }
 
-        MenuNavigator.LoadLevel(_catalog.GetLevel(levelIndex));
-    }
+        private void Start()
+        {
+            LevelCatalogIndex.Catalog = _catalog;
 
-    private void OnBackClicked()
-    {
-        MenuNavigator.LoadMainMenu();
+            Time.timeScale = 1f;
+
+            if (_levelSelectPanel != null)
+            {
+                _levelSelectPanel.Refresh();
+                _levelSelectPanel.Show();
+            }
+        }
+
+        private void Update()
+        {
+            if (UnityEngine.Input.GetKeyDown(KeyCode.Escape))
+            {
+                OnBackClicked();
+            }
+        }
+
+        private void OnLevelSelected(int levelIndex)
+        {
+            if (_catalog == null)
+            {
+                return;
+            }
+
+            MenuNavigator.LoadLevel(_catalog.GetLevel(levelIndex));
+        }
+
+        private void OnBackClicked()
+        {
+            MenuNavigator.LoadMainMenu();
+        }
     }
 }

@@ -2,33 +2,36 @@ using System;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class MainMenuPanel : UIPanel
+namespace TankVsMonsters.UI.Panels
 {
-    [SerializeField] private Button _playButton;
-    [SerializeField] private Button _settingsButton;
-
-    public event Action PlayRequested;
-    public event Action SettingsRequested;
-
-    private void OnEnable()
+    public class MainMenuPanel : UIPanel
     {
-        _playButton.onClick.AddListener(OnPlayClicked);
-        _settingsButton.onClick.AddListener(OnSettingsClicked);
-    }
+        [SerializeField] private Button _playButton;
+        [SerializeField] private Button _settingsButton;
 
-    private void OnDisable()
-    {
-        _playButton.onClick.RemoveListener(OnPlayClicked);
-        _settingsButton.onClick.RemoveListener(OnSettingsClicked);
-    }
+        public event Action PlayRequested;
+        public event Action SettingsRequested;
 
-    private void OnPlayClicked()
-    {
-        PlayRequested?.Invoke();
-    }
+        private void OnEnable()
+        {
+            _playButton.onClick.AddListener(OnPlayClicked);
+            _settingsButton.onClick.AddListener(OnSettingsClicked);
+        }
 
-    private void OnSettingsClicked()
-    {
-        SettingsRequested?.Invoke();
+        private void OnDisable()
+        {
+            _playButton.onClick.RemoveListener(OnPlayClicked);
+            _settingsButton.onClick.RemoveListener(OnSettingsClicked);
+        }
+
+        private void OnPlayClicked()
+        {
+            PlayRequested?.Invoke();
+        }
+
+        private void OnSettingsClicked()
+        {
+            SettingsRequested?.Invoke();
+        }
     }
 }

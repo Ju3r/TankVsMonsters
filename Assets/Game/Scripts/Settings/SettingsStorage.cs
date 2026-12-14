@@ -1,58 +1,64 @@
+using TankVsMonsters.Enums;
 using UnityEngine;
 
-public static class SettingsStorage
+namespace TankVsMonsters.Settings
 {
-    private const string MasterVolumeKey = "Settings_MasterVolume";
-    private const string MusicVolumeKey = "Settings_MusicVolume";
-    private const string SfxVolumeKey = "Settings_SfxVolume";
-    private const string VibrationKey = "Settings_Vibration";
-    private const string LanguageKey = "Settings_Language";
-
-    public static AudioVolumeSettings LoadAudio()
+    public static class SettingsStorage
     {
-        AudioVolumeSettings audio = new();
+        private const string MasterVolumeKey = "Settings_MasterVolume";
+        private const string MusicVolumeKey = "Settings_MusicVolume";
+        private const string SfxVolumeKey = "Settings_SfxVolume";
+        private const string VibrationKey = "Settings_Vibration";
+        private const string LanguageKey = "Settings_Language";
 
-        audio.MasterVolume = PlayerPrefs.GetFloat(MasterVolumeKey, DefaultGameSettings.DefaultMasterVolume);
-        audio.MusicVolume = PlayerPrefs.GetFloat(MusicVolumeKey, DefaultGameSettings.DefaultMusicVolume);
-        audio.SfxVolume = PlayerPrefs.GetFloat(SfxVolumeKey, DefaultGameSettings.DefaultSfxVolume);
+        public static AudioVolumeSettings LoadAudio()
+        {
+            AudioVolumeSettings audio = new();
 
-        return audio;
-    }
+            audio.MasterVolume = PlayerPrefs.GetFloat(MasterVolumeKey, DefaultGameSettings.DefaultMasterVolume);
+            audio.MusicVolume = PlayerPrefs.GetFloat(MusicVolumeKey, DefaultGameSettings.DefaultMusicVolume);
+            audio.SfxVolume = PlayerPrefs.GetFloat(SfxVolumeKey, DefaultGameSettings.DefaultSfxVolume);
 
-    public static void SaveAudio(AudioVolumeSettings audio)
-    {
-        if (audio == null)
-            return;
+            return audio;
+        }
 
-        PlayerPrefs.SetFloat(MasterVolumeKey, audio.MasterVolume);
-        PlayerPrefs.SetFloat(MusicVolumeKey, audio.MusicVolume);
-        PlayerPrefs.SetFloat(SfxVolumeKey, audio.SfxVolume);
-    }
+        public static void SaveAudio(AudioVolumeSettings audio)
+        {
+            if (audio == null)
+            {
+                return;
+            }
 
-    public static bool LoadVibration()
-    {
-        return PlayerPrefs.GetInt(VibrationKey, DefaultGameSettings.DefaultVibrationEnabled ? 1 : 0) != 0;
-    }
+            PlayerPrefs.SetFloat(MasterVolumeKey, audio.MasterVolume);
+            PlayerPrefs.SetFloat(MusicVolumeKey, audio.MusicVolume);
+            PlayerPrefs.SetFloat(SfxVolumeKey, audio.SfxVolume);
+        }
 
-    public static void SaveVibration(bool enabled)
-    {
-        PlayerPrefs.SetInt(VibrationKey, enabled ? 1 : 0);
-    }
+        public static bool LoadVibration()
+        {
+            return PlayerPrefs.GetInt(VibrationKey, DefaultGameSettings.DefaultVibrationEnabled ? 1 : 0) != 0;
+        }
 
-    public static Language LoadLanguage()
-    {
-        int storedLanguage = PlayerPrefs.GetInt(LanguageKey, (int)Language.English);
+        public static void SaveVibration(bool enabled)
+        {
+            PlayerPrefs.SetInt(VibrationKey, enabled ? 1 : 0);
+        }
 
-        return System.Enum.IsDefined(typeof(Language), storedLanguage) ? (Language)storedLanguage : Language.English;
-    }
+        public static Language LoadLanguage()
+        {
+            int storedLanguage = PlayerPrefs.GetInt(LanguageKey, (int)Language.English);
 
-    public static void SaveLanguage(Language language)
-    {
-        PlayerPrefs.SetInt(LanguageKey, (int)language);
-    }
+            return System.Enum.IsDefined(typeof(Language), storedLanguage) ? (Language)storedLanguage : Language.English;
+        }
 
-    public static void Save()
-    {
-        PlayerPrefs.Save();
+        public static void SaveLanguage(Language language)
+        {
+            PlayerPrefs.SetInt(LanguageKey, (int)language);
+        }
+
+        public static void Save()
+        {
+            PlayerPrefs.Save();
+        }
     }
 }

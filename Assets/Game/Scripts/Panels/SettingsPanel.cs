@@ -1,161 +1,122 @@
 using System;
-using System.Collections.Generic;
+using TankVsMonsters.Enums;
+using TankVsMonsters.Settings;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class SettingsPanel : UIPanel
+namespace TankVsMonsters.UI.Panels
 {
-    [SerializeField] private Slider _masterVolumeSlider;
-    [SerializeField] private Slider _musicVolumeSlider;
-    [SerializeField] private Slider _sfxVolumeSlider;
-    [SerializeField] private Toggle _vibrationToggle;
-    [SerializeField] private Dropdown _languageDropdown;
-    [SerializeField] private Button _resetButton;
-    [SerializeField] private Button _backButton;
-
-    private readonly List<Language> _availableLanguages = new();
-
-    private bool _isApplyingSettings;
-
-    public event Action BackRequested;
-
-    private void OnEnable()
+    public class SettingsPanel : UIPanel
     {
-        _masterVolumeSlider.onValueChanged.AddListener(OnMasterVolumeChanged);
-        _musicVolumeSlider.onValueChanged.AddListener(OnMusicVolumeChanged);
-        _sfxVolumeSlider.onValueChanged.AddListener(OnSfxVolumeChanged);
-        _vibrationToggle.onValueChanged.AddListener(OnVibrationChanged);
-        _languageDropdown.onValueChanged.AddListener(OnLanguageChanged);
-        _resetButton.onClick.AddListener(OnResetClicked);
-        _backButton.onClick.AddListener(OnBackClicked);
+        [SerializeField] private Slider _masterVolumeSlider;
+        [SerializeField] private Slider _musicVolumeSlider;
+        [SerializeField] private Slider _sfxVolumeSlider;
+        [SerializeField] private Toggle _vibrationToggle;
+        [SerializeField] private Button _englishButton;
+        [SerializeField] private Button _russianButton;
+        [SerializeField] private Button _turkishButton;
+        [SerializeField] private Button _resetButton;
+        [SerializeField] private Button _backButton;
 
-        GameSettings.Instance.Changed += ApplySettings;
-    }
+        public event Action BackRequested;
 
-    private void OnDisable()
-    {
-        _masterVolumeSlider.onValueChanged.RemoveListener(OnMasterVolumeChanged);
-        _musicVolumeSlider.onValueChanged.RemoveListener(OnMusicVolumeChanged);
-        _sfxVolumeSlider.onValueChanged.RemoveListener(OnSfxVolumeChanged);
-        _vibrationToggle.onValueChanged.RemoveListener(OnVibrationChanged);
-        _languageDropdown.onValueChanged.RemoveListener(OnLanguageChanged);
-        _resetButton.onClick.RemoveListener(OnResetClicked);
-        _backButton.onClick.RemoveListener(OnBackClicked);
-
-        GameSettings.Instance.Changed -= ApplySettings;
-    }
-
-    protected override void OnShown()
-    {
-        RebuildLanguageOptions();
-        ApplySettings();
-    }
-
-    private void RebuildLanguageOptions()
-    {
-        _availableLanguages.Clear();
-
-        List<string> options = new();
-
-        foreach (Language language in Enum.GetValues(typeof(Language)))
+        private void OnEnable()
         {
-            _availableLanguages.Add(language);
-            options.Add(language.GetDisplayName());
+            _masterVolumeSlider.onValueChanged.AddListener(OnMasterVolumeChanged);
+            _musicVolumeSlider.onValueChanged.AddListener(OnMusicVolumeChanged);
+            _sfxVolumeSlider.onValueChanged.AddListener(OnSfxVolumeChanged);
+            _vibrationToggle.onValueChanged.AddListener(OnVibrationChanged);
+            _englishButton.onClick.AddListener(OnEnglishClicked);
+            _russianButton.onClick.AddListener(OnRussianClicked);
+            _turkishButton.onClick.AddListener(OnTurkishClicked);
+            _resetButton.onClick.AddListener(OnResetClicked);
+            _backButton.onClick.AddListener(OnBackClicked);
+
+            GameSettings.Instance.Changed += OnSettingsChanged;
         }
 
-        FillLanguageOptions(options);
-    }
+        private void OnDisable()
+        {
+            _masterVolumeSlider.onValueChanged.RemoveListener(OnMasterVolumeChanged);
+            _musicVolumeSlider.onValueChanged.RemoveListener(OnMusicVolumeChanged);
+            _sfxVolumeSlider.onValueChanged.RemoveListener(OnSfxVolumeChanged);
+            _vibrationToggle.onValueChanged.RemoveListener(OnVibrationChanged);
+            _englishButton.onClick.RemoveListener(OnEnglishClicked);
+            _russianButton.onClick.RemoveListener(OnRussianClicked);
+            _turkishButton.onClick.RemoveListener(OnTurkishClicked);
+            _resetButton.onClick.RemoveListener(OnResetClicked);
+            _backButton.onClick.RemoveListener(OnBackClicked);
 
-    private void FillLanguageOptions(List<string> options)
-    {
-        _isApplyingSettings = true;
+            GameSettings.Instance.Changed -= OnSettingsChanged;
+        }
 
-        _languageDropdown.ClearOptions();
-        _languageDropdown.AddOptions(options);
+        protected override void OnShown()
+        {
+            ApplySettings();
+        }
 
-        _isApplyingSettings = false;
-    }
+        private void ApplySettings()
+        {
+            GameSettings settings = GameSettings.Instance;
 
-    private void ApplySettings()
-    {
-        GameSettings settings = GameSettings.Instance;
+            _masterVolumeSlider.SetValueWithoutNotify(settings.MasterVolume);
+            _musicVolumeSlider.SetValueWithoutNotify(settings.MusicVolume);
+            _sfxVolumeSlider.SetValueWithoutNotify(settings.SfxVolume);
+            _vibrationToggle.SetIsOnWithoutNotify(settings.IsVibrationEnabled);
 
-        if (_isApplyingSettings)
-            return;
+            _englishButton.interactable = settings.Language != Language.English;
+            _russianButton.interactable = settings.Language != Language.Russian;
+            _turkishButton.interactable = settings.Language != Language.Turkish;
+        }
 
-        _isApplyingSettings = true;
+        private void OnSettingsChanged()
+        {
+            ApplySettings();
+        }
 
-        SetSliderValueWithoutNotify(_masterVolumeSlider, settings.MasterVolume);
-        SetSliderValueWithoutNotify(_musicVolumeSlider, settings.MusicVolume);
-        SetSliderValueWithoutNotify(_sfxVolumeSlider, settings.SfxVolume);
-        SetToggleValueWithoutNotify(_vibrationToggle, settings.IsVibrationEnabled);
+        private void OnMasterVolumeChanged(float volume)
+        {
+            GameSettings.Instance.SetMasterVolume(volume);
+        }
 
-        int languageIndex = _availableLanguages.IndexOf(settings.Language);
+        private void OnMusicVolumeChanged(float volume)
+        {
+            GameSettings.Instance.SetMusicVolume(volume);
+        }
 
-        _languageDropdown.value = languageIndex < 0 ? 0 : languageIndex;
+        private void OnSfxVolumeChanged(float volume)
+        {
+            GameSettings.Instance.SetSfxVolume(volume);
+        }
 
-        _isApplyingSettings = false;
-    }
+        private void OnVibrationChanged(bool enabled)
+        {
+            GameSettings.Instance.SetVibration(enabled);
+        }
 
-    private void OnMasterVolumeChanged(float volume)
-    {
-        if (_isApplyingSettings)
-            return;
+        private void OnEnglishClicked()
+        {
+            GameSettings.Instance.SetLanguage(Language.English);
+        }
 
-        GameSettings.Instance.SetMasterVolume(volume);
-    }
+        private void OnRussianClicked()
+        {
+            GameSettings.Instance.SetLanguage(Language.Russian);
+        }
 
-    private void OnMusicVolumeChanged(float volume)
-    {
-        if (_isApplyingSettings)
-            return;
+        private void OnTurkishClicked()
+        {
+            GameSettings.Instance.SetLanguage(Language.Turkish);
+        }
 
-        GameSettings.Instance.SetMusicVolume(volume);
-    }
+        private void OnResetClicked()
+        {
+            GameSettings.Instance.ResetToDefaults();
+        }
 
-    private void OnSfxVolumeChanged(float volume)
-    {
-        if (_isApplyingSettings)
-            return;
-
-        GameSettings.Instance.SetSfxVolume(volume);
-    }
-
-    private void OnVibrationChanged(bool enabled)
-    {
-        if (_isApplyingSettings)
-            return;
-
-        GameSettings.Instance.SetVibration(enabled);
-    }
-
-    private void OnLanguageChanged(int optionIndex)
-    {
-        if (_isApplyingSettings || optionIndex < 0 || optionIndex >= _availableLanguages.Count)
-            return;
-
-        GameSettings.Instance.SetLanguage(_availableLanguages[optionIndex]);
-    }
-
-    private void OnResetClicked()
-    {
-        GameSettings.Instance.ResetToDefaults();
-
-        ApplySettings();
-    }
-
-    private void OnBackClicked()
-    {
-        BackRequested?.Invoke();
-    }
-
-    private static void SetSliderValueWithoutNotify(Slider slider, float value)
-    {
-        slider.SetValueWithoutNotify(value);
-    }
-
-    private static void SetToggleValueWithoutNotify(Toggle toggle, bool value)
-    {
-        toggle.SetIsOnWithoutNotify(value);
+        private void OnBackClicked()
+        {
+            BackRequested?.Invoke();
+        }
     }
 }

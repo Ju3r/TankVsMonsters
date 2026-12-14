@@ -1,5 +1,9 @@
-public enum Language
+namespace TankVsMonsters.Enums
 {
-    English,
-    Russian
+    public enum Language
+    {
+        English,
+        Russian,
+        Turkish
+    }
 }

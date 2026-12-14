@@ -1,14 +1,20 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
-public static class SceneLoader
+namespace TankVsMonsters.Navigation
 {
-    public static void Load(string sceneName)
+    public static class SceneLoader
     {
-        if (string.IsNullOrEmpty(sceneName))
-            return;
+        public static void Load(string sceneName)
+        {
+            if (string.IsNullOrEmpty(sceneName))
+            {
+                return;
+            }
 
-        Time.timeScale = 1f;
+            Time.timeScale = 1f;
 
-        UnityEngine.SceneManagement.SceneManager.LoadScene(sceneName);
+            SceneManager.LoadScene(sceneName);
+        }
     }
 }

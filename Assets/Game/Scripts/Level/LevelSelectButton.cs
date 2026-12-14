@@ -1,58 +1,75 @@
 using System;
-using TMPro;
+using TankVsMonsters.Levels;
 using UnityEngine;
 using UnityEngine.UI;
 
-[DisallowMultipleComponent]
-[RequireComponent(typeof(Button), typeof(StarRatingView))]
-public class LevelSelectButton : MonoBehaviour
+namespace TankVsMonsters.UI
 {
-    [SerializeField] private TMP_Text _nameLabel;
-    
-    private Button _button;
-    private StarRatingView _starRatingView;
-
-    private Action<LevelSelectButton> _clicked;
-
-    private int _levelIndex;
-
-    public int LevelIndex => _levelIndex;
-
-    private void Awake()
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(Button), typeof(StarRatingView))]
+    public class LevelSelectButton : MonoBehaviour
     {
-        _button = GetComponent<Button>();
-        _starRatingView = GetComponent<StarRatingView>();
-    }
+        [SerializeField] private Text _nameLabel;
+        [SerializeField] private Image _portrait;
+        [SerializeField] private Sprite[] _portraits;
+        [SerializeField] private GameObject _lock;
+        [SerializeField] private GameObject _play;
 
-    private void OnEnable()
-    {
-        _button.onClick.AddListener(OnClicked);
-    }
+        private Button _button;
+        private StarRatingView _starRatingView;
 
-    private void OnDisable()
-    {
-        _button.onClick.RemoveListener(OnClicked);
-    }
+        private Action<LevelSelectButton> _clicked;
 
-    public void Setup(Action<LevelSelectButton> onClicked)
-    {
-        _clicked = onClicked;
-    }
+        private int _levelIndex;
 
-    public void Set(int levelIndex, LevelDescriptor level, int stars, bool isUnlocked)
-    {
-        _levelIndex = levelIndex;
+        public int LevelIndex => _levelIndex;
 
-        _button.interactable = isUnlocked && level != null && level.IsPlayable;
+        private void Awake()
+        {
+            _button = GetComponent<Button>();
+            _starRatingView = GetComponent<StarRatingView>();
+        }
 
-        _nameLabel.text = level != null ? level.LevelName : string.Empty;
+        private void OnEnable()
+        {
+            _button.onClick.AddListener(OnClicked);
+        }
 
-        if (_starRatingView != null)
-            _starRatingView.Set(isUnlocked ? stars : 0);
-    }
+        private void OnDisable()
+        {
+            _button.onClick.RemoveListener(OnClicked);
+        }
 
-    private void OnClicked()
-    {
-        _clicked?.Invoke(this);
+        public void Setup(Action<LevelSelectButton> onClicked)
+        {
+            _clicked = onClicked;
+        }
+
+        public void Set(int levelIndex, LevelDescriptor level, int stars, bool isUnlocked)
+        {
+            _levelIndex = levelIndex;
+
+            _button.interactable = isUnlocked && level != null && level.IsPlayable;
+
+            _nameLabel.text = level != null ? level.LevelName : string.Empty;
+
+            _lock.SetActive(_button.interactable == false);
+            _play.SetActive(_button.interactable);
+
+            if (_portraits.Length > 0)
+            {
+                _portrait.sprite = _portraits[levelIndex % _portraits.Length];
+            }
+
+            if (_starRatingView != null)
+            {
+                _starRatingView.Set(isUnlocked ? stars : 0);
+            }
+        }
+
+        private void OnClicked()
+        {
+            _clicked?.Invoke(this);
+        }
     }
 }

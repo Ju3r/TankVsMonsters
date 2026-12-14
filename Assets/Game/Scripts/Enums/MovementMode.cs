@@ -1,8 +1,12 @@
-public enum MovementMode
+namespace TankVsMonsters.Enums
 {
-    None,
-    EntryRoute,
-    MainTrack,
-    DirectToAttackPosition,
-    LeaveRoute
+    public enum MovementMode
+    {
+        None,
+        EntryRoute,
+        MainTrack,
+        DirectToAttackPosition,
+        LeaveRoute,
+        Queue
+    }
 }

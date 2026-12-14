@@ -2,33 +2,36 @@ using System;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class LosePanel : UIPanel
+namespace TankVsMonsters.UI.Panels
 {
-    [SerializeField] private Button _restartButton;
-    [SerializeField] private Button _menuButton;
-
-    public event Action RestartRequested;
-    public event Action MenuRequested;
-
-    private void OnEnable()
+    public class LosePanel : UIPanel
     {
-        _restartButton.onClick.AddListener(OnRestartClicked);
-        _menuButton.onClick.AddListener(OnMenuClicked);
-    }
+        [SerializeField] private Button _restartButton;
+        [SerializeField] private Button _menuButton;
 
-    private void OnDisable()
-    {
-        _restartButton.onClick.RemoveListener(OnRestartClicked);
-        _menuButton.onClick.RemoveListener(OnMenuClicked);
-    }
+        public event Action RestartRequested;
+        public event Action MenuRequested;
 
-    private void OnRestartClicked()
-    {
-        RestartRequested?.Invoke();
-    }
+        private void OnEnable()
+        {
+            _restartButton.onClick.AddListener(OnRestartClicked);
+            _menuButton.onClick.AddListener(OnMenuClicked);
+        }
 
-    private void OnMenuClicked()
-    {
-        MenuRequested?.Invoke();
+        private void OnDisable()
+        {
+            _restartButton.onClick.RemoveListener(OnRestartClicked);
+            _menuButton.onClick.RemoveListener(OnMenuClicked);
+        }
+
+        private void OnRestartClicked()
+        {
+            RestartRequested?.Invoke();
+        }
+
+        private void OnMenuClicked()
+        {
+            MenuRequested?.Invoke();
+        }
     }
 }

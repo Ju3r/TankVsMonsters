@@ -1,52 +1,72 @@
+using TankVsMonsters.Navigation;
+using TankVsMonsters.Progress;
+using TankVsMonsters.Settings;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-[DisallowMultipleComponent]
-public class LevelNavigator : MonoBehaviour
+namespace TankVsMonsters.Levels
 {
-    [SerializeField] private string _menuSceneName = DefaultGameSettings.MainMenuSceneName;
-    [SerializeField] private string _nextSceneName;
-    [SerializeField] private LevelCatalog _catalog;
-
-    public bool HasNext => string.IsNullOrEmpty(GetNextSceneName()) == false;
-
-    public void Restart()
+    [DisallowMultipleComponent]
+    public class LevelNavigator : MonoBehaviour
     {
-        SceneLoader.Load(SceneManager.GetActiveScene().name);
-    }
+        [SerializeField] private string _menuSceneName = DefaultGameSettings.MainMenuSceneName;
+        [SerializeField] private string _nextSceneName;
+        [SerializeField] private LevelCatalog _catalog;
 
-    public void LoadNext()
-    {
-        SceneLoader.Load(GetNextSceneName());
-    }
+        public bool HasNext => string.IsNullOrEmpty(GetNextSceneName()) == false;
 
-    public void LoadMenu()
-    {
-        SceneLoader.Load(_menuSceneName);
-    }
+        private void Awake()
+        {
+            if (_catalog != null)
+            {
+                LevelCatalogIndex.Catalog = _catalog;
+            }
+        }
 
-    private string GetNextSceneName()
-    {
-        if (string.IsNullOrEmpty(_nextSceneName) == false)
-            return _nextSceneName;
+        public void Restart()
+        {
+            SceneLoader.Load(SceneManager.GetActiveScene().name);
+        }
 
-        LevelDescriptor nextLevel = GetNextLevel();
+        public void LoadNext()
+        {
+            SceneLoader.Load(GetNextSceneName());
+        }
 
-        return nextLevel != null ? nextLevel.SceneName : null;
-    }
+        public void LoadMenu()
+        {
+            SceneLoader.Load(_menuSceneName);
+        }
 
-    private LevelDescriptor GetNextLevel()
-    {
-        LevelCatalog catalog = _catalog != null ? _catalog : LevelCatalogIndex.Catalog;
+        private string GetNextSceneName()
+        {
+            if (string.IsNullOrEmpty(_nextSceneName) == false)
+            {
+                return _nextSceneName;
+            }
 
-        if (catalog == null)
-            return null;
+            LevelDescriptor nextLevel = GetNextLevel();
 
-        int nextLevelIndex = catalog.GetLevelIndex(SceneManager.GetActiveScene().name) + 1;
+            return nextLevel != null ? nextLevel.SceneName : null;
+        }
 
-        if (nextLevelIndex >= catalog.Count || PlayerProgress.IsUnlocked(nextLevelIndex) == false)
-            return null;
+        private LevelDescriptor GetNextLevel()
+        {
+            LevelCatalog catalog = _catalog != null ? _catalog : LevelCatalogIndex.Catalog;
 
-        return catalog.GetLevel(nextLevelIndex);
+            if (catalog == null)
+            {
+                return null;
+            }
+
+            int nextLevelIndex = catalog.GetLevelIndex(SceneManager.GetActiveScene().name) + 1;
+
+            if (nextLevelIndex >= catalog.Count || PlayerProgress.IsUnlocked(nextLevelIndex) == false)
+            {
+                return null;
+            }
+
+            return catalog.GetLevel(nextLevelIndex);
+        }
     }
 }

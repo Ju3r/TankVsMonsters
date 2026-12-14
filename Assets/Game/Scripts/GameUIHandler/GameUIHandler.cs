@@ -1,196 +1,239 @@
-using System;
+using TankVsMonsters.Audio;
+using TankVsMonsters.Gameplay;
+using TankVsMonsters.Levels;
+using TankVsMonsters.Settings;
+using TankVsMonsters.UI.Panels;
 using UnityEngine;
 
-[DisallowMultipleComponent]
-public class GameUIHandler : MonoBehaviour
+namespace TankVsMonsters.UI
 {
-    [SerializeField] private GameSession _gameSession;
-    [SerializeField] private ReviveService _reviveService;
-    [SerializeField] private LevelNavigator _levelNavigator;
-
-    [SerializeField] private WinPanel _winPanel;
-    [SerializeField] private LosePanel _losePanel;
-    [SerializeField] private ReviveOfferPanel _reviveOfferPanel;
-
-    private void OnEnable()
+    [DisallowMultipleComponent]
+    public class GameUIHandler : MonoBehaviour
     {
-        if (_gameSession != null)
+        [SerializeField] private GameSession _gameSession;
+        [SerializeField] private ReviveService _reviveService;
+        [SerializeField] private LevelNavigator _levelNavigator;
+
+        [SerializeField] private WinPanel _winPanel;
+        [SerializeField] private LosePanel _losePanel;
+        [SerializeField] private ReviveOfferPanel _reviveOfferPanel;
+
+        private void OnEnable()
         {
-            _gameSession.Won += OnGameWon;
-            _gameSession.Lost += OnGameLost;
+            if (_gameSession != null)
+            {
+                _gameSession.WinCompleted += OnGameWinCompleted;
+                _gameSession.LossCompleted += OnGameLossCompleted;
+            }
+
+            if (_reviveService != null)
+            {
+                _reviveService.Offered += OnReviveOffered;
+                _reviveService.Accepted += OnReviveAccepted;
+                _reviveService.Declined += OnReviveDeclined;
+            }
+
+            if (_winPanel != null)
+            {
+                _winPanel.RestartRequested += OnRestartRequested;
+                _winPanel.NextRequested += OnNextRequested;
+                _winPanel.MenuRequested += OnMenuRequested;
+            }
+
+            if (_losePanel != null)
+            {
+                _losePanel.RestartRequested += OnRestartRequested;
+                _losePanel.MenuRequested += OnMenuRequested;
+            }
+
+            if (_reviveOfferPanel != null)
+            {
+                _reviveOfferPanel.Accepted += OnRevivePanelAccepted;
+                _reviveOfferPanel.Declined += OnRevivePanelDeclined;
+            }
         }
 
-        if (_reviveService != null)
+        private void OnDisable()
         {
-            _reviveService.Offered += OnReviveOffered;
-            _reviveService.Accepted += OnReviveAccepted;
-            _reviveService.Declined += OnReviveDeclined;
+            if (_gameSession != null)
+            {
+                _gameSession.WinCompleted -= OnGameWinCompleted;
+                _gameSession.LossCompleted -= OnGameLossCompleted;
+            }
+
+            if (_reviveService != null)
+            {
+                _reviveService.Offered -= OnReviveOffered;
+                _reviveService.Accepted -= OnReviveAccepted;
+                _reviveService.Declined -= OnReviveDeclined;
+            }
+
+            if (_winPanel != null)
+            {
+                _winPanel.RestartRequested -= OnRestartRequested;
+                _winPanel.NextRequested -= OnNextRequested;
+                _winPanel.MenuRequested -= OnMenuRequested;
+            }
+
+            if (_losePanel != null)
+            {
+                _losePanel.RestartRequested -= OnRestartRequested;
+                _losePanel.MenuRequested -= OnMenuRequested;
+            }
+
+            if (_reviveOfferPanel != null)
+            {
+                _reviveOfferPanel.Accepted -= OnRevivePanelAccepted;
+                _reviveOfferPanel.Declined -= OnRevivePanelDeclined;
+            }
         }
 
-        if (_winPanel != null)
+        private void Start()
         {
-            _winPanel.RestartRequested += OnRestartRequested;
-            _winPanel.NextRequested += OnNextRequested;
-            _winPanel.MenuRequested += OnMenuRequested;
+            HideAll();
         }
 
-        if (_losePanel != null)
+        private void HideAll()
         {
-            _losePanel.RestartRequested += OnRestartRequested;
-            _losePanel.MenuRequested += OnMenuRequested;
+            if (_winPanel != null)
+            {
+                _winPanel.Hide();
+            }
+
+            if (_losePanel != null)
+            {
+                _losePanel.Hide();
+            }
+
+            if (_reviveOfferPanel != null)
+            {
+                _reviveOfferPanel.Hide();
+            }
         }
 
-        if (_reviveOfferPanel != null)
+        private void ShowLose()
         {
-            _reviveOfferPanel.Accepted += OnRevivePanelAccepted;
-            _reviveOfferPanel.Declined += OnRevivePanelDeclined;
-        }
-    }
-
-    private void OnDisable()
-    {
-        if (_gameSession != null)
-        {
-            _gameSession.Won -= OnGameWon;
-            _gameSession.Lost -= OnGameLost;
+            if (_losePanel != null)
+            {
+                GameAudio.Play(SoundEffect.Defeat);
+                _losePanel.Show();
+            }
         }
 
-        if (_reviveService != null)
+        private void OnGameWinCompleted()
         {
-            _reviveService.Offered -= OnReviveOffered;
-            _reviveService.Accepted -= OnReviveAccepted;
-            _reviveService.Declined -= OnReviveDeclined;
-        }
+            Time.timeScale = 0f;
 
-        if (_winPanel != null)
-        {
-            _winPanel.RestartRequested -= OnRestartRequested;
-            _winPanel.NextRequested -= OnNextRequested;
-            _winPanel.MenuRequested -= OnMenuRequested;
-        }
+            if (_winPanel == null)
+            {
+                return;
+            }
 
-        if (_losePanel != null)
-        {
-            _losePanel.RestartRequested -= OnRestartRequested;
-            _losePanel.MenuRequested -= OnMenuRequested;
-        }
-
-        if (_reviveOfferPanel != null)
-        {
-            _reviveOfferPanel.Accepted -= OnRevivePanelAccepted;
-            _reviveOfferPanel.Declined -= OnRevivePanelDeclined;
-        }
-    }
-
-    private void Start()
-    {
-        HideAll();
-    }
-
-    private void HideAll()
-    {
-        if (_winPanel != null)
-            _winPanel.Hide();
-
-        if (_losePanel != null)
-            _losePanel.Hide();
-
-        if (_reviveOfferPanel != null)
-            _reviveOfferPanel.Hide();
-    }
-
-    private void OnGameWon()
-    {
-        Time.timeScale = 0f;
-
-        if (_winPanel != null)
-        {
             int stars = _gameSession != null ? _gameSession.StarRating : 0;
             bool hasNext = _levelNavigator != null && _levelNavigator.HasNext;
 
+            GameAudio.Play(SoundEffect.Victory);
             _winPanel.Show(stars, hasNext);
         }
-    }
 
-    private void OnGameLost()
-    {
-        Time.timeScale = 0f;
+        private void OnGameLossCompleted()
+        {
+            Time.timeScale = 0f;
 
-        if (_reviveService != null && _reviveService.TryOffer())
-            return;
+            if (_reviveService != null && _reviveService.TryOffer())
+            {
+                return;
+            }
 
-        ShowLose();
-    }
+            ShowLose();
+        }
 
-    private void OnReviveOffered()
-    {
-        if (_reviveOfferPanel != null)
-            _reviveOfferPanel.Show();
-    }
+        private void OnReviveOffered()
+        {
+            if (_reviveOfferPanel != null)
+            {
+                _reviveOfferPanel.Show();
+            }
+        }
 
-    private void OnReviveAccepted()
-    {
-        Time.timeScale = 1f;
+        private void OnReviveAccepted()
+        {
+            Time.timeScale = 1f;
 
-        if (_reviveOfferPanel != null)
-            _reviveOfferPanel.Hide();
+            GameAudio.Play(SoundEffect.Revive);
 
-        if (_gameSession != null)
-            _gameSession.ResetForRevive();
-    }
+            if (_reviveOfferPanel != null)
+            {
+                _reviveOfferPanel.Hide();
+            }
 
-    private void OnReviveDeclined()
-    {
-        ShowLose();
-    }
+            if (_gameSession != null)
+            {
+                _gameSession.ResetForRevive();
+            }
+        }
 
-    private void OnRevivePanelAccepted()
-    {
-        GameSettings.Instance.Vibrate();
+        private void OnReviveDeclined()
+        {
+            ShowLose();
+        }
 
-        if (_reviveOfferPanel != null)
-            _reviveOfferPanel.Hide();
+        private void OnRevivePanelAccepted()
+        {
+            GameSettings.Instance.Vibrate();
 
-        if (_reviveService != null)
-            _reviveService.Accept();
-    }
+            if (_reviveOfferPanel != null)
+            {
+                _reviveOfferPanel.Hide();
+            }
 
-    private void OnRevivePanelDeclined()
-    {
-        if (_reviveOfferPanel != null)
-            _reviveOfferPanel.Hide();
+            if (_reviveService != null)
+            {
+                _reviveService.Accept();
+            }
+        }
 
-        if (_reviveService != null)
-            _reviveService.Decline();
-    }
+        private void OnRevivePanelDeclined()
+        {
+            if (_reviveOfferPanel != null)
+            {
+                _reviveOfferPanel.Hide();
+            }
 
-    private void ShowLose()
-    {
-        if (_losePanel != null)
-            _losePanel.Show();
-    }
+            if (_reviveService != null)
+            {
+                _reviveService.Decline();
+            }
+        }
 
-    private void OnRestartRequested()
-    {
-        GameSettings.Instance.Vibrate();
+        private void OnRestartRequested()
+        {
+            GameSettings.Instance.Vibrate();
 
-        if (_levelNavigator != null)
-            _levelNavigator.Restart();
-    }
+            if (_levelNavigator != null)
+            {
+                _levelNavigator.Restart();
+            }
+        }
 
-    private void OnNextRequested()
-    {
-        GameSettings.Instance.Vibrate();
+        private void OnNextRequested()
+        {
+            GameSettings.Instance.Vibrate();
 
-        if (_levelNavigator != null)
-            _levelNavigator.LoadNext();
-    }
+            if (_levelNavigator != null)
+            {
+                _levelNavigator.LoadNext();
+            }
+        }
 
-    private void OnMenuRequested()
-    {
-        GameSettings.Instance.Vibrate();
+        private void OnMenuRequested()
+        {
+            GameSettings.Instance.Vibrate();
 
-        if (_levelNavigator != null)
-            _levelNavigator.LoadMenu();
+            if (_levelNavigator != null)
+            {
+                _levelNavigator.LoadMenu();
+            }
+        }
     }
 }

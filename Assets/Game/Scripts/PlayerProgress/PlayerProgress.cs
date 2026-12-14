@@ -1,50 +1,60 @@
+using TankVsMonsters.Core;
 using UnityEngine;
 
-public static class PlayerProgress
+namespace TankVsMonsters.Progress
 {
-    private const string HighestUnlockedLevelKey = "Progress_HighestUnlockedLevel";
-    private const string LevelStarsKeyPrefix = "Progress_LevelStars_";
-    private const int FirstLevelIndex = 0;
-
-    public static int HighestUnlockedLevel
+    public static class PlayerProgress
     {
-        get => Mathf.Max(FirstLevelIndex, PlayerPrefs.GetInt(HighestUnlockedLevelKey, FirstLevelIndex));
-        private set => PlayerPrefs.SetInt(HighestUnlockedLevelKey, Mathf.Max(FirstLevelIndex, value));
-    }
+        private const string HighestUnlockedLevelKey = "Progress_HighestUnlockedLevel";
+        private const string LevelStarsKeyPrefix = "Progress_LevelStars_";
+        private const int FirstLevelIndex = 0;
 
-    public static bool IsUnlocked(int levelIndex)
-    {
-        return levelIndex >= FirstLevelIndex && levelIndex <= HighestUnlockedLevel;
-    }
+        public static int HighestUnlockedLevel
+        {
+            get => Mathf.Max(FirstLevelIndex, PlayerPrefs.GetInt(HighestUnlockedLevelKey, FirstLevelIndex));
+            private set => PlayerPrefs.SetInt(HighestUnlockedLevelKey, Mathf.Max(FirstLevelIndex, value));
+        }
 
-    public static int GetStars(int levelIndex)
-    {
-        if (levelIndex < FirstLevelIndex)
-            return 0;
+        public static bool IsUnlocked(int levelIndex)
+        {
+            return levelIndex >= FirstLevelIndex && levelIndex <= HighestUnlockedLevel;
+        }
 
-        return Mathf.Clamp(PlayerPrefs.GetInt(LevelStarsKeyPrefix + levelIndex, 0), 0, GameplayRules.MaxStars);
-    }
+        public static int GetStars(int levelIndex)
+        {
+            if (levelIndex < FirstLevelIndex)
+            {
+                return 0;
+            }
 
-    public static void RecordLevelResult(int levelIndex, int stars)
-    {
-        if (levelIndex < FirstLevelIndex)
-            return;
+            return Mathf.Clamp(PlayerPrefs.GetInt(LevelStarsKeyPrefix + levelIndex, 0), 0, GameplayRules.MaxStars);
+        }
 
-        int clampedStars = Mathf.Clamp(stars, 0, GameplayRules.MaxStars);
+        public static void RecordLevelResult(int levelIndex, int stars)
+        {
+            if (levelIndex < FirstLevelIndex)
+            {
+                return;
+            }
 
-        PlayerPrefs.SetInt(LevelStarsKeyPrefix + levelIndex, Mathf.Max(GetStars(levelIndex), clampedStars));
-        HighestUnlockedLevel = Mathf.Max(HighestUnlockedLevel, levelIndex + 1);
+            int clampedStars = Mathf.Clamp(stars, 0, GameplayRules.MaxStars);
 
-        PlayerPrefs.Save();
-    }
+            PlayerPrefs.SetInt(LevelStarsKeyPrefix + levelIndex, Mathf.Max(GetStars(levelIndex), clampedStars));
+            HighestUnlockedLevel = Mathf.Max(HighestUnlockedLevel, levelIndex + 1);
 
-    public static void ResetProgress(int levelCount)
-    {
-        HighestUnlockedLevel = FirstLevelIndex;
+            PlayerPrefs.Save();
+        }
 
-        for (int i = FirstLevelIndex; i < levelCount; i++)
-            PlayerPrefs.DeleteKey(LevelStarsKeyPrefix + i);
+        public static void ResetProgress(int levelCount)
+        {
+            HighestUnlockedLevel = FirstLevelIndex;
 
-        PlayerPrefs.Save();
+            for (int i = FirstLevelIndex; i < levelCount; i++)
+            {
+                PlayerPrefs.DeleteKey(LevelStarsKeyPrefix + i);
+            }
+
+            PlayerPrefs.Save();
+        }
     }
 }

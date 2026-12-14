@@ -2,33 +2,36 @@ using System;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class ReviveOfferPanel : UIPanel
+namespace TankVsMonsters.UI.Panels
 {
-    [SerializeField] private Button _watchAdButton;
-    [SerializeField] private Button _declineButton;
-
-    public event Action Accepted;
-    public event Action Declined;
-
-    private void OnEnable()
+    public class ReviveOfferPanel : UIPanel
     {
-        _watchAdButton.onClick.AddListener(OnWatchAdClicked);
-        _declineButton.onClick.AddListener(OnDeclineClicked);
-    }
+        [SerializeField] private Button _watchAdButton;
+        [SerializeField] private Button _declineButton;
 
-    private void OnDisable()
-    {
-        _watchAdButton.onClick.RemoveListener(OnWatchAdClicked);
-        _declineButton.onClick.RemoveListener(OnDeclineClicked);
-    }
+        public event Action Accepted;
+        public event Action Declined;
 
-    private void OnWatchAdClicked()
-    {
-        Accepted?.Invoke();
-    }
+        private void OnEnable()
+        {
+            _watchAdButton.onClick.AddListener(OnWatchAdClicked);
+            _declineButton.onClick.AddListener(OnDeclineClicked);
+        }
 
-    private void OnDeclineClicked()
-    {
-        Declined?.Invoke();
+        private void OnDisable()
+        {
+            _watchAdButton.onClick.RemoveListener(OnWatchAdClicked);
+            _declineButton.onClick.RemoveListener(OnDeclineClicked);
+        }
+
+        private void OnWatchAdClicked()
+        {
+            Accepted?.Invoke();
+        }
+
+        private void OnDeclineClicked()
+        {
+            Declined?.Invoke();
+        }
     }
 }

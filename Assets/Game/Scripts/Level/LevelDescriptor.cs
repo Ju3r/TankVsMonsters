@@ -1,18 +1,33 @@
 using System;
+using TankVsMonsters.Localization;
+using TankVsMonsters.Settings;
 using UnityEngine;
 
-[Serializable]
-public class LevelDescriptor
+namespace TankVsMonsters.Levels
 {
-    public const string LevelNameFieldName = nameof(_levelName);
-    public const string SceneNameFieldName = nameof(_sceneName);
+    [Serializable]
+    public class LevelDescriptor
+    {
+        public const string LevelNameFieldName = nameof(_levelName);
+        public const string SceneNameFieldName = nameof(_sceneName);
 
-    [SerializeField] private string _levelName;
-    [SerializeField] private string _sceneName;
+        [SerializeField] private string _levelName;
+        [SerializeField] private string _englishLevelName;
+        [SerializeField] private string _turkishLevelName;
+        [SerializeField] private string _sceneName;
 
-    public string LevelName => string.IsNullOrEmpty(_levelName) == false ? _levelName : _sceneName;
+        public string LevelName
+        {
+            get
+            {
+                string name = GameSettings.Instance.Language.GetTranslation(_englishLevelName, _levelName, _turkishLevelName);
 
-    public string SceneName => _sceneName;
+                return string.IsNullOrEmpty(name) == false ? name : _sceneName;
+            }
+        }
 
-    public bool IsPlayable => string.IsNullOrEmpty(_sceneName) == false;
+        public string SceneName => _sceneName;
+
+        public bool IsPlayable => string.IsNullOrEmpty(_sceneName) == false;
+    }
 }

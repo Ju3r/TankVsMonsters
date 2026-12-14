@@ -1,14 +1,17 @@
 using UnityEngine;
 
-public class PoolObject : MonoBehaviour
+namespace TankVsMonsters.Core
 {
-    public virtual void Activate()
+    public class PoolObject : MonoBehaviour
     {
-        gameObject.SetActive(true);
-    }
+        public virtual void Activate()
+        {
+            gameObject.SetActive(true);
+        }
 
-    public virtual void Deactivate()
-    {
-        gameObject.SetActive(false);
+        public virtual void Deactivate()
+        {
+            gameObject.SetActive(false);
+        }
     }
 }
