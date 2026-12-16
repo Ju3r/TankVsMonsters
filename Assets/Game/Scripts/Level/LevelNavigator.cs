@@ -1,3 +1,4 @@
+using TankVsMonsters.Economy;
 using TankVsMonsters.Navigation;
 using TankVsMonsters.Progress;
 using TankVsMonsters.Settings;
@@ -25,17 +26,36 @@ namespace TankVsMonsters.Levels
 
         public void Restart()
         {
-            SceneLoader.Load(SceneManager.GetActiveScene().name);
+            ChangeScene(SceneManager.GetActiveScene().name);
         }
 
         public void LoadNext()
         {
-            SceneLoader.Load(GetNextSceneName());
+            ChangeScene(GetNextSceneName());
         }
 
         public void LoadMenu()
         {
-            SceneLoader.Load(_menuSceneName);
+            ChangeScene(_menuSceneName);
+        }
+
+        private void ChangeScene(string sceneName)
+        {
+            if (string.IsNullOrEmpty(sceneName) || PlatformStore.IsBusy)
+            {
+                return;
+            }
+
+            const int secondLevelIndex = 1;
+
+            if (LevelCatalogIndex.CurrentLevelIndex >= secondLevelIndex && PlayerProgress.GetStars(secondLevelIndex) > 0)
+            {
+                PlatformStore.ShowInterstitial(() => SceneLoader.Load(sceneName));
+
+                return;
+            }
+
+            SceneLoader.Load(sceneName);
         }
 
         private string GetNextSceneName()

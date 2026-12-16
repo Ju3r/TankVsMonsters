@@ -113,6 +113,43 @@ mergeInto(LibraryManager.library, {
         store.flush();
     },
 
+    TvmInterstitial: function () {
+        var finished = false;
+        var opened = false;
+        var timer = setTimeout(function () { finish(false); }, 10000);
+
+        function finish(shown) {
+            if (finished) return;
+            finished = true;
+            clearTimeout(timer);
+            SendMessage("TankVsMonstersStore", "OnInterstitialEnd", shown ? "shown" : "unavailable");
+            if (typeof FocusGame === "function") FocusGame();
+        }
+
+        function fail() {
+            finish(opened);
+        }
+
+        try {
+            var request = ysdk.adv.showFullscreenAdv({
+                callbacks: {
+                    onOpen: function () {
+                        opened = true;
+                        clearTimeout(timer);
+                    },
+                    onClose: function (wasShown) {
+                        finish(wasShown === true || opened);
+                    },
+                    onOffline: fail,
+                    onError: fail
+                }
+            });
+            if (request && typeof request.catch === "function") request.catch(fail);
+        } catch (error) {
+            fail();
+        }
+    },
+
     TvmBuy: function (product) {
         var store = Module["tvmStore"];
         var id = UTF8ToString(product);

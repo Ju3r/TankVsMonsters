@@ -1,4 +1,7 @@
+using TankVsMonsters.Enums;
+using TankVsMonsters.Settings;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace TankVsMonsters.UI.Panels
 {
@@ -14,9 +17,36 @@ namespace TankVsMonsters.UI.Panels
         [SerializeField] private Vector2 _wideSize = new Vector2(1920f, 1040f);
         [SerializeField] private Vector2 _tallSize = new Vector2(1040f, 1580f);
 
+        private Image _logoImage;
+
         private void OnEnable()
         {
             Refresh();
+
+            if (Application.isPlaying && _logo != null && _logo.TryGetComponent(out _logoImage))
+            {
+                GameSettings.Instance.LanguageChanged += OnLanguageChanged;
+
+                OnLanguageChanged(GameSettings.Instance.Language);
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (_logoImage != null)
+            {
+                GameSettings.Instance.LanguageChanged -= OnLanguageChanged;
+            }
+        }
+
+        private void OnLanguageChanged(Language language)
+        {
+            _logoImage.overrideSprite = language switch
+            {
+                Language.Russian => null,
+                Language.Turkish => Resources.Load<Sprite>("Titles/Turkish"),
+                _ => Resources.Load<Sprite>("Titles/English")
+            };
         }
 
         private void OnRectTransformDimensionsChange()

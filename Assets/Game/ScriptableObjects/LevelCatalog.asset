@@ -73,3 +73,43 @@ MonoBehaviour:
     _englishLevelName: LEVEL 15
     _turkishLevelName: "B\u00d6L\u00dcM 15"
     _sceneName: Level_15
+  - _levelName: "\u0423\u0420\u041e\u0412\u0415\u041d\u042c 16"
+    _englishLevelName: LEVEL 16
+    _turkishLevelName: "B\u00d6L\u00dcM 16"
+    _sceneName: Level_16
+  - _levelName: "\u0423\u0420\u041e\u0412\u0415\u041d\u042c 17"
+    _englishLevelName: LEVEL 17
+    _turkishLevelName: "B\u00d6L\u00dcM 17"
+    _sceneName: Level_17
+  - _levelName: "\u0423\u0420\u041e\u0412\u0415\u041d\u042c 18"
+    _englishLevelName: LEVEL 18
+    _turkishLevelName: "B\u00d6L\u00dcM 18"
+    _sceneName: Level_18
+  - _levelName: "\u0423\u0420\u041e\u0412\u0415\u041d\u042c 19"
+    _englishLevelName: LEVEL 19
+    _turkishLevelName: "B\u00d6L\u00dcM 19"
+    _sceneName: Level_19
+  - _levelName: "\u0423\u0420\u041e\u0412\u0415\u041d\u042c 20"
+    _englishLevelName: LEVEL 20
+    _turkishLevelName: "B\u00d6L\u00dcM 20"
+    _sceneName: Level_20
+  - _levelName: "\u0423\u0420\u041e\u0412\u0415\u041d\u042c 21"
+    _englishLevelName: LEVEL 21
+    _turkishLevelName: "B\u00d6L\u00dcM 21"
+    _sceneName: Level_21
+  - _levelName: "\u0423\u0420\u041e\u0412\u0415\u041d\u042c 22"
+    _englishLevelName: LEVEL 22
+    _turkishLevelName: "B\u00d6L\u00dcM 22"
+    _sceneName: Level_22
+  - _levelName: "\u0423\u0420\u041e\u0412\u0415\u041d\u042c 23"
+    _englishLevelName: LEVEL 23
+    _turkishLevelName: "B\u00d6L\u00dcM 23"
+    _sceneName: Level_23
+  - _levelName: "\u0423\u0420\u041e\u0412\u0415\u041d\u042c 24"
+    _englishLevelName: LEVEL 24
+    _turkishLevelName: "B\u00d6L\u00dcM 24"
+    _sceneName: Level_24
+  - _levelName: "\u0423\u0420\u041e\u0412\u0415\u041d\u042c 25"
+    _englishLevelName: LEVEL 25
+    _turkishLevelName: "B\u00d6L\u00dcM 25"
+    _sceneName: Level_25

@@ -223,8 +223,8 @@
                     ygGameInstance = unityInstance;
                     SendInitSDKComplete();
 
-                    loadingCover.style.background = "";
-                    loadingCover.style.display = "none";
+                    progressBarFull.style.width = "100%";
+                    // The first rendered scene dismisses the cover via StudioMenuReady.
                     FocusGame();
                     // Fill Background [Build Modify]
                 }).catch((message) => {

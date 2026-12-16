@@ -9,12 +9,16 @@ namespace TankVsMonsters.Economy
     public sealed class PlatformStore : MonoBehaviour
     {
         private const float RequestTimeout = 15f;
+        private const float InterstitialInterval = 90f;
 
         private static PlatformStore s_instance;
 
         private readonly string[] _prices = new string[3];
 
         private Action<bool> _onAdCompleted;
+        private Action _onInterstitialClosed;
+        private float _nextInterstitialTime;
+        private bool _rewardOpened;
         private string _rewardId;
         private int _requestNumber;
         private float _deadline;
@@ -25,12 +29,16 @@ namespace TankVsMonsters.Economy
         public static event Action Changed;
 
         public static bool IsReady { get; private set; }
-        public static bool IsBusy => s_instance != null && (s_instance._purchasing || s_instance._onAdCompleted != null);
+        public static bool IsBusy => s_instance != null && (s_instance._purchasing ||
+            s_instance._onAdCompleted != null || s_instance._onInterstitialClosed != null);
         public static string Status { get; private set; }
 
 #if UNITY_WEBGL && !UNITY_EDITOR
         [DllImport("__Internal")]
         private static extern void TvmConnect();
+
+        [DllImport("__Internal")]
+        private static extern void TvmInterstitial();
 
         [DllImport("__Internal")]
         private static extern void TvmSave(string json);
@@ -59,6 +67,7 @@ namespace TankVsMonsters.Economy
 
         private void Start()
         {
+            YG2.onOpenRewardedAdv += OnRewardOpened;
             YG2.onRewardAdv += OnReward;
             YG2.onCloseRewardedAdv += OnClosed;
             YG2.onErrorRewardedAdv += OnError;
@@ -84,6 +93,7 @@ namespace TankVsMonsters.Economy
 
         private void OnDestroy()
         {
+            YG2.onOpenRewardedAdv -= OnRewardOpened;
             YG2.onRewardAdv -= OnReward;
             YG2.onCloseRewardedAdv -= OnClosed;
             YG2.onErrorRewardedAdv -= OnError;
@@ -120,6 +130,69 @@ namespace TankVsMonsters.Economy
                 TvmSave(json);
             }
 #endif
+        }
+
+        public static void ShowInterstitial(Action completed)
+        {
+            if (IsBusy)
+            {
+                return;
+            }
+
+            if (s_instance == null || IsReady == false || YG2.isSDKEnabled == false || YG2.nowAdsShow ||
+                YG2.isPauseGame || Time.realtimeSinceStartup < s_instance._nextInterstitialTime)
+            {
+                completed();
+
+                return;
+            }
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+            s_instance._onInterstitialClosed = completed;
+            YG2.nowInterAdv = true;
+            YG2.PauseGame(true);
+
+            try
+            {
+                TvmInterstitial();
+            }
+            catch (Exception)
+            {
+                s_instance.OnInterstitialEnd("error");
+            }
+#else
+#if UNITY_EDITOR
+            Debug.Log("Interstitial ad simulated");
+            s_instance.ResetInterstitialTimer();
+#endif
+            completed();
+#endif
+        }
+
+        [Preserve]
+        public void OnInterstitialEnd(string result)
+        {
+            if (_onInterstitialClosed == null)
+            {
+                return;
+            }
+
+            if (result == "shown")
+            {
+                ResetInterstitialTimer();
+            }
+
+            Action completed = _onInterstitialClosed;
+
+            _onInterstitialClosed = null;
+            YG2.nowInterAdv = false;
+            YG2.PauseGame(false);
+            completed();
+        }
+
+        private void ResetInterstitialTimer()
+        {
+            _nextInterstitialTime = Time.realtimeSinceStartup + InterstitialInterval;
         }
 
         public static void Watch(string placement, Action<bool> completed)
@@ -163,11 +236,17 @@ namespace TankVsMonsters.Economy
             _rewardId = $"{placement}_{_requestNumber}";
             _onAdCompleted = completed;
             _earned = false;
+            _rewardOpened = false;
             _deadline = Time.realtimeSinceStartup + RequestTimeout;
 
             Changed?.Invoke();
 
             YG2.RewardedAdvShow(_rewardId);
+        }
+
+        private void OnRewardOpened()
+        {
+            _rewardOpened = true;
         }
 
         private void OnReward(string id)
@@ -188,6 +267,11 @@ namespace TankVsMonsters.Economy
             if (_onAdCompleted == null)
             {
                 return;
+            }
+
+            if (_rewardOpened || _earned)
+            {
+                ResetInterstitialTimer();
             }
 
             Action<bool> completed = _onAdCompleted;

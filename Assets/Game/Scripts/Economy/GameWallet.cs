@@ -8,11 +8,12 @@ namespace TankVsMonsters.Economy
     [Serializable]
     public sealed class GameWallet
     {
-        public const int LevelCount = 15;
+        public const int LevelCount = 25;
         public const int UpgradePrice = 350;
         public const int BoostPrice = 60;
 
         private const string SaveKey = "TankVsMonsters.Wallet";
+        private const int PreviousLevelCount = 15;
         private const int BaseRange = 15;
 
         [SerializeField] private int _coins;
@@ -85,7 +86,16 @@ namespace TankVsMonsters.Economy
             {
                 GameWallet wallet = JsonUtility.FromJson<GameWallet>(json);
 
-                if (wallet == null || wallet._stars == null || wallet._stars.Length != LevelCount || wallet._receipts == null)
+                if (wallet == null || wallet._stars == null || wallet._receipts == null)
+                {
+                    throw new FormatException();
+                }
+
+                if (wallet._stars.Length == PreviousLevelCount)
+                {
+                    Array.Resize(ref wallet._stars, LevelCount);
+                }
+                else if (wallet._stars.Length != LevelCount)
                 {
                     throw new FormatException();
                 }

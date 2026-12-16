@@ -115,6 +115,7 @@ namespace TankVsMonsters.Editor
             {
                 "Valley", "Asphalt", "Trail", "Turf", "Grassland", "Lake",
                 "Dunes", "Glacier", "Orchid", "Sunset", "FrostPath", "RosePath", "ClayPath", "AmberPath",
+                "Lagoon", "Maple", "Starlight", "LagoonPath", "MaplePath", "StarlightPath",
                 "Yard", "Belt", "Coral", "Azure", "Honey", "Lime"
             };
 
@@ -410,6 +411,9 @@ namespace TankVsMonsters.Editor
                 4 or 5 or 6 => isTrail ? "ClayPath" : "Dunes",
                 7 or 8 or 9 => isTrail ? "FrostPath" : "Glacier",
                 10 or 11 or 12 => isTrail ? "RosePath" : "Orchid",
+                16 or 17 or 18 => isTrail ? "LagoonPath" : "Lagoon",
+                19 or 20 or 21 => isTrail ? "MaplePath" : "Maple",
+                22 or 23 or 24 or 25 => isTrail ? "StarlightPath" : "Starlight",
                 _ => isTrail ? "AmberPath" : "Sunset"
             };
         }

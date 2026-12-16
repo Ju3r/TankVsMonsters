@@ -115,3 +115,17 @@ body {
         transform: rotate(360deg);
     }
 }
+/* Studio loading screen */
+#loading-cover {
+    z-index: 20;
+    background: radial-gradient(ellipse at center, #303542, #121620 75%) !important;
+    transition: opacity .24s ease;
+}
+#loading-cover.ready { opacity: 0; pointer-events: none; }
+#unity-logo img { display: block; width: clamp(140px, 52vmin, 420px); max-width: 90vw; max-height: 65vh; object-fit: contain; }
+#loading-cover #unity-progress-bar-empty {
+    margin: 0; width: clamp(145px, 35vmin, 290px); height: 9px;
+    background: #454650; border: 0; border-radius: 12px; overflow: hidden; padding: 0;
+}
+#loading-cover #unity-progress-bar-full { background: linear-gradient(90deg, #f47813, #ffbe47); border-radius: 12px; }
+#loading-cover .spinner { font-size: 6px; border-left-color: #ff9419; }
