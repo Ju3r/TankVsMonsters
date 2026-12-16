@@ -30,7 +30,7 @@ namespace TankVsMonsters.Editor
             string sceneName = SceneManager.GetActiveScene().name;
 
             return EditorApplication.isPlayingOrWillChangePlaymode == false &&
-                   (sceneName == "Level_1" || sceneName == "Level_2");
+                   GetLevelNumber(sceneName) > 0;
         }
 
         [MenuItem(MenuPath)]
@@ -114,6 +114,7 @@ namespace TankVsMonsters.Editor
             string[] names =
             {
                 "Valley", "Asphalt", "Trail", "Turf", "Grassland", "Lake",
+                "Dunes", "Glacier", "Orchid", "Sunset", "FrostPath", "RosePath", "ClayPath", "AmberPath",
                 "Yard", "Belt", "Coral", "Azure", "Honey", "Lime"
             };
 
@@ -246,14 +247,27 @@ namespace TankVsMonsters.Editor
             }
         }
 
+        private static int GetLevelNumber(string sceneName)
+        {
+            const string Prefix = "Level_";
+
+            if (sceneName.StartsWith(Prefix, StringComparison.Ordinal) &&
+                int.TryParse(sceneName.Substring(Prefix.Length), out int number))
+            {
+                return number;
+            }
+
+            return 0;
+        }
+
         private static bool RestoreMesh(MeshFilter filter)
         {
             string parent = filter.transform.parent != null ? filter.transform.parent.name : string.Empty;
-            string level = filter.gameObject.scene.name;
+            int level = GetLevelNumber(filter.gameObject.scene.name);
             string model = filter.name switch
             {
-                "RingRoad" when parent == "TankSpline" => "Roads/RingRoad_" + level[level.Length - 1],
-                "MonsterTrail" when parent == "EnemySpline" => "Roads/MonsterTrail_" + level[level.Length - 1],
+                "RingRoad" when parent == "TankSpline" => "Roads/RingRoad_" + level,
+                "MonsterTrail" when parent == "EnemySpline" => "Roads/MonsterTrail_" + level,
                 "Model" => GetMonsterModel(parent),
                 "Lake" when parent == "Water" => "Deck",
                 "Island" when parent == "Shore" => "Deck",
@@ -377,11 +391,26 @@ namespace TankVsMonsters.Editor
             return filter.name switch
             {
                 "RingRoad" when parent == "TankSpline" => "Asphalt",
-                "MonsterTrail" when parent == "EnemySpline" => "Trail",
+                "MonsterTrail" when parent == "EnemySpline" => GetTerrainMaterial(sceneName, true),
                 "Background" when parent == "AttackPositions" => "Yard",
-                "Ground" when parent == "GameObjects" => sceneName == "Level_1" ? "Turf" : "Grassland",
+                "Ground" when parent == "GameObjects" => GetTerrainMaterial(sceneName, false),
                 "Conveyor" when parent == "Conveyors" => "Belt",
                 _ => null
+            };
+        }
+
+        private static string GetTerrainMaterial(string sceneName, bool isTrail)
+        {
+            int number = GetLevelNumber(sceneName);
+
+            return number switch
+            {
+                1 => isTrail ? "Trail" : "Turf",
+                2 or 3 => isTrail ? "Trail" : "Grassland",
+                4 or 5 or 6 => isTrail ? "ClayPath" : "Dunes",
+                7 or 8 or 9 => isTrail ? "FrostPath" : "Glacier",
+                10 or 11 or 12 => isTrail ? "RosePath" : "Orchid",
+                _ => isTrail ? "AmberPath" : "Sunset"
             };
         }
 

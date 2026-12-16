@@ -11,11 +11,25 @@ namespace TankVsMonsters.Conveyors
     {
         [SerializeField] private SplineContainer _spline;
         [SerializeField] private float _distanceBetweenBullets = 1f;
+        [SerializeField, Min(0.1f)] private float _advanceSpeed = 5f;
         [SerializeField] private int _distanceSamples = 64;
 
         private readonly List<Bullet> _bullets = new();
 
         private SplineDistanceCache _distanceCache;
+        private float _remainingDistance;
+
+        private void Update()
+        {
+            if (_remainingDistance <= 0f || Time.timeScale <= 0f)
+            {
+                return;
+            }
+
+            _remainingDistance = Mathf.Max(0f, _remainingDistance - _advanceSpeed * Time.deltaTime);
+
+            UpdateBulletPositions();
+        }
 
         public void Add(Bullet bullet)
         {
@@ -33,7 +47,8 @@ namespace TankVsMonsters.Conveyors
 
             bullet.SetSpline(_spline);
             bullet.SetConveyor(this);
-            bullet.SetProgress(GetProgressAtDistance(_distanceBetweenBullets * (_bullets.Count - 1)));
+            EnsureDistanceCache();
+            UpdateBulletPosition(bullet, _bullets.Count - 1);
         }
 
         public bool TryPeekNextBullet(out Bullet bullet)
@@ -86,10 +101,11 @@ namespace TankVsMonsters.Conveyors
             }
 
             _bullets.RemoveAt(0);
+            _remainingDistance = _bullets.Count > 0 ? _remainingDistance + _distanceBetweenBullets : 0f;
+
+            bullet.gameObject.SetActive(true);
             bullet.StopMovement();
             bullet.ClearConveyor();
-
-            UpdateBulletPositions(true);
 
             return true;
         }
@@ -105,9 +121,9 @@ namespace TankVsMonsters.Conveyors
 
             bullet.SetSpline(_spline);
             bullet.SetConveyor(this);
-            bullet.SetProgress(0f);
+            _remainingDistance = Mathf.Max(0f, _remainingDistance - _distanceBetweenBullets);
 
-            UpdateBulletPositions(true);
+            UpdateBulletPositions();
 
             return true;
         }
@@ -120,35 +136,40 @@ namespace TankVsMonsters.Conveyors
             }
 
             bullet.ClearConveyor();
-            UpdateBulletPositions(true);
+            UpdateBulletPositions();
         }
 
-        private void UpdateBulletPositions(bool animate)
+        private void UpdateBulletPositions()
         {
-            if (_spline == null)
+            EnsureDistanceCache();
+
+            for (int i = 0; i < _bullets.Count; i++)
+            {
+                if (_bullets[i] != null)
+                {
+                    UpdateBulletPosition(_bullets[i], i);
+                }
+            }
+        }
+
+        private void UpdateBulletPosition(Bullet bullet, int index)
+        {
+            if (_distanceCache == null || _distanceCache.IsValid == false)
             {
                 return;
             }
 
-            for (int i = 0; i < _bullets.Count; i++)
+            float distance = _distanceBetweenBullets * index + _remainingDistance;
+            bool isVisible = distance <= _distanceCache.Length;
+
+            if (bullet.gameObject.activeSelf != isVisible)
             {
-                Bullet currentBullet = _bullets[i];
+                bullet.gameObject.SetActive(isVisible);
+            }
 
-                if (currentBullet == null)
-                {
-                    continue;
-                }
-
-                float targetProgress = GetProgressAtDistance(_distanceBetweenBullets * i);
-
-                if (animate)
-                {
-                    currentBullet.MoveToProgress(targetProgress);
-                }
-                else
-                {
-                    currentBullet.SetProgress(targetProgress);
-                }
+            if (isVisible)
+            {
+                bullet.SetProgress(_distanceCache.DistanceToProgress(distance, false));
             }
         }
 
@@ -169,27 +190,8 @@ namespace TankVsMonsters.Conveyors
 
             if (removedAny)
             {
-                UpdateBulletPositions(true);
+                UpdateBulletPositions();
             }
-        }
-
-        private float GetProgressAtDistance(float distance)
-        {
-            EnsureDistanceCache();
-
-            if (_distanceCache == null || _distanceCache.IsValid == false || distance <= 0f)
-            {
-                return 0f;
-            }
-
-            float totalLength = _distanceCache.Length;
-
-            if (distance >= totalLength)
-            {
-                return 1f;
-            }
-
-            return _distanceCache.DistanceToProgress(distance, false);
         }
 
         private void EnsureDistanceCache()

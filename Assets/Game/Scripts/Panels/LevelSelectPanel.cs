@@ -11,12 +11,19 @@ namespace TankVsMonsters.UI.Panels
 {
     public class LevelSelectPanel : UIPanel
     {
+        private const int LevelsPerPage = 6;
+
         [SerializeField] private LevelCatalog _catalog;
         [SerializeField] private LevelSelectButton _levelButtonPrefab;
         [SerializeField] private Transform _levelsContainer;
         [SerializeField] private Button _backButton;
+        [SerializeField] private Button _previousButton;
+        [SerializeField] private Button _nextButton;
+        [SerializeField] private Text _pageLabel;
 
         private readonly List<LevelSelectButton> _levelButtons = new();
+
+        private int _pageIndex;
 
         public event Action<int> LevelSelected;
         public event Action BackRequested;
@@ -24,11 +31,15 @@ namespace TankVsMonsters.UI.Panels
         private void OnEnable()
         {
             _backButton.onClick.AddListener(OnBackClicked);
+            _previousButton.onClick.AddListener(OnPreviousClicked);
+            _nextButton.onClick.AddListener(OnNextClicked);
         }
 
         private void OnDisable()
         {
             _backButton.onClick.RemoveListener(OnBackClicked);
+            _previousButton.onClick.RemoveListener(OnPreviousClicked);
+            _nextButton.onClick.RemoveListener(OnNextClicked);
         }
 
         private void OnDestroy()
@@ -43,22 +54,45 @@ namespace TankVsMonsters.UI.Panels
                 return;
             }
 
+            int pageCount = Mathf.Max(1, (_catalog.Count + LevelsPerPage - 1) / LevelsPerPage);
+
+            _pageIndex = Mathf.Clamp(_pageIndex, 0, pageCount - 1);
+            _pageLabel.text = $"{_pageIndex + 1} / {pageCount}";
+            _previousButton.interactable = _pageIndex > 0;
+            _nextButton.interactable = _pageIndex < pageCount - 1;
+
             for (int i = 0; i < _levelButtons.Count; i++)
             {
                 LevelSelectButton levelButton = _levelButtons[i];
+                int levelIndex = _pageIndex * LevelsPerPage + i;
+                bool isVisible = levelIndex < _catalog.Count;
 
-                if (levelButton == null)
+                levelButton.gameObject.SetActive(isVisible);
+
+                if (isVisible)
                 {
-                    continue;
+                    levelButton.Set(levelIndex, _catalog.GetLevel(levelIndex), PlayerProgress.GetStars(levelIndex), PlayerProgress.IsUnlocked(levelIndex));
                 }
-
-                levelButton.Set(i, _catalog.GetLevel(i), PlayerProgress.GetStars(i), PlayerProgress.IsUnlocked(i));
             }
         }
 
         protected override void OnShown()
         {
+            _pageIndex = PlayerProgress.HighestUnlockedLevel / LevelsPerPage;
+
             BuildLevels();
+            Refresh();
+        }
+
+        private void OnPreviousClicked()
+        {
+            _pageIndex--;
+            Refresh();
+        }
+
+        private void OnNextClicked()
+        {
+            _pageIndex++;
             Refresh();
         }
 
@@ -72,9 +106,9 @@ namespace TankVsMonsters.UI.Panels
                 return;
             }
 
-            List<LevelDescriptor> levels = _catalog.BuildLevels();
+            int count = Mathf.Min(LevelsPerPage, _catalog.Count);
 
-            for (int i = 0; i < levels.Count; i++)
+            for (int i = 0; i < count; i++)
             {
                 LevelSelectButton levelButton = Instantiate(_levelButtonPrefab, _levelsContainer);
 

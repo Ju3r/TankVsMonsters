@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using TankVsMonsters.Routes;
 using TankVsMonsters.Splines;
 using UnityEngine;
@@ -8,12 +10,20 @@ namespace TankVsMonsters.Tanks
     [DisallowMultipleComponent]
     public class TankTrack : SplinePath
     {
+        public const int Capacity = 4;
+
         [SerializeField] private SplineContainer _spline;
         [SerializeField] private int _distanceSamples = 256;
         [SerializeField] private bool _moveForwardAlongSpline = true;
         [SerializeField] private float _minimumDistanceBetweenTanks = 2f;
 
         private readonly RouteOccupancy _occupancy = new();
+
+        private readonly HashSet<TankMovement> _reservations = new();
+
+        public event Action<int> CountChanged;
+
+        public int Count => _reservations.Count;
 
         public float MinimumDistanceBetweenTanks => _minimumDistanceBetweenTanks;
 
@@ -60,11 +70,30 @@ namespace TankVsMonsters.Tanks
             return DistanceCache.EvaluateForward(progress, Loop) * DirectionSign;
         }
 
+        public bool TryReserve(TankMovement tankMovement)
+        {
+            if (tankMovement == null || Count >= Capacity || _reservations.Add(tankMovement) == false)
+            {
+                return false;
+            }
+
+            CountChanged?.Invoke(Count);
+
+            return true;
+        }
+
         public bool TryEnter(TankMovement tankMovement, float progress, out float acceptedProgress)
         {
             acceptedProgress = 0f;
 
             if (tankMovement == null || IsReady == false)
+            {
+                return false;
+            }
+
+            bool reserved = _reservations.Contains(tankMovement);
+
+            if (reserved == false && Count >= Capacity)
             {
                 return false;
             }
@@ -75,6 +104,11 @@ namespace TankVsMonsters.Tanks
             if (_occupancy.TryEnterLoop(tankMovement, entryDistance, MinimumDistanceBetweenTanks, Length, out float acceptedDistance) == false)
             {
                 return false;
+            }
+
+            if (reserved == false)
+            {
+                TryReserve(tankMovement);
             }
 
             acceptedProgress = DistanceToProgress(acceptedDistance);
@@ -107,11 +141,18 @@ namespace TankVsMonsters.Tanks
         public void Leave(TankMovement tankMovement)
         {
             _occupancy.Leave(tankMovement);
+
+            if (_reservations.Remove(tankMovement))
+            {
+                CountChanged?.Invoke(Count);
+            }
         }
 
         private void OnDisable()
         {
             _occupancy.Clear();
+            _reservations.Clear();
+            CountChanged?.Invoke(Count);
         }
     }
 }

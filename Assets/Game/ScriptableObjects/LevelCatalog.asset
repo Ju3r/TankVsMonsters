@@ -13,11 +13,63 @@ MonoBehaviour:
   m_Name: LevelCatalog
   m_EditorClassIdentifier: 
   _levels:
-  - _levelName: "\u0423\u0420\u041E\u0412\u0415\u041D\u042C 1"
+  - _levelName: "\u0423\u0420\u041e\u0412\u0415\u041d\u042c 1"
     _englishLevelName: LEVEL 1
     _turkishLevelName: "B\u00d6L\u00dcM 1"
     _sceneName: Level_1
-  - _levelName: "\u0423\u0420\u041E\u0412\u0415\u041D\u042C 2"
+  - _levelName: "\u0423\u0420\u041e\u0412\u0415\u041d\u042c 2"
     _englishLevelName: LEVEL 2
     _turkishLevelName: "B\u00d6L\u00dcM 2"
     _sceneName: Level_2
+  - _levelName: "\u0423\u0420\u041e\u0412\u0415\u041d\u042c 3"
+    _englishLevelName: LEVEL 3
+    _turkishLevelName: "B\u00d6L\u00dcM 3"
+    _sceneName: Level_3
+  - _levelName: "\u0423\u0420\u041e\u0412\u0415\u041d\u042c 4"
+    _englishLevelName: LEVEL 4
+    _turkishLevelName: "B\u00d6L\u00dcM 4"
+    _sceneName: Level_4
+  - _levelName: "\u0423\u0420\u041e\u0412\u0415\u041d\u042c 5"
+    _englishLevelName: LEVEL 5
+    _turkishLevelName: "B\u00d6L\u00dcM 5"
+    _sceneName: Level_5
+  - _levelName: "\u0423\u0420\u041e\u0412\u0415\u041d\u042c 6"
+    _englishLevelName: LEVEL 6
+    _turkishLevelName: "B\u00d6L\u00dcM 6"
+    _sceneName: Level_6
+  - _levelName: "\u0423\u0420\u041e\u0412\u0415\u041d\u042c 7"
+    _englishLevelName: LEVEL 7
+    _turkishLevelName: "B\u00d6L\u00dcM 7"
+    _sceneName: Level_7
+  - _levelName: "\u0423\u0420\u041e\u0412\u0415\u041d\u042c 8"
+    _englishLevelName: LEVEL 8
+    _turkishLevelName: "B\u00d6L\u00dcM 8"
+    _sceneName: Level_8
+  - _levelName: "\u0423\u0420\u041e\u0412\u0415\u041d\u042c 9"
+    _englishLevelName: LEVEL 9
+    _turkishLevelName: "B\u00d6L\u00dcM 9"
+    _sceneName: Level_9
+  - _levelName: "\u0423\u0420\u041e\u0412\u0415\u041d\u042c 10"
+    _englishLevelName: LEVEL 10
+    _turkishLevelName: "B\u00d6L\u00dcM 10"
+    _sceneName: Level_10
+  - _levelName: "\u0423\u0420\u041e\u0412\u0415\u041d\u042c 11"
+    _englishLevelName: LEVEL 11
+    _turkishLevelName: "B\u00d6L\u00dcM 11"
+    _sceneName: Level_11
+  - _levelName: "\u0423\u0420\u041e\u0412\u0415\u041d\u042c 12"
+    _englishLevelName: LEVEL 12
+    _turkishLevelName: "B\u00d6L\u00dcM 12"
+    _sceneName: Level_12
+  - _levelName: "\u0423\u0420\u041e\u0412\u0415\u041d\u042c 13"
+    _englishLevelName: LEVEL 13
+    _turkishLevelName: "B\u00d6L\u00dcM 13"
+    _sceneName: Level_13
+  - _levelName: "\u0423\u0420\u041e\u0412\u0415\u041d\u042c 14"
+    _englishLevelName: LEVEL 14
+    _turkishLevelName: "B\u00d6L\u00dcM 14"
+    _sceneName: Level_14
+  - _levelName: "\u0423\u0420\u041e\u0412\u0415\u041d\u042c 15"
+    _englishLevelName: LEVEL 15
+    _turkishLevelName: "B\u00d6L\u00dcM 15"
+    _sceneName: Level_15

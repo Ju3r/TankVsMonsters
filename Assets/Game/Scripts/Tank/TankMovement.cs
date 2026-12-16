@@ -111,6 +111,13 @@ namespace TankVsMonsters.Tanks
                 return false;
             }
 
+            if (entryRoute.Track.TryReserve(this) == false)
+            {
+                entryRoute.Leave(this);
+
+                return false;
+            }
+
             _entryRoute = entryRoute;
             _track = null;
             _attackPosition = null;
@@ -172,6 +179,11 @@ namespace TankVsMonsters.Tanks
             if (_entryRoute != null)
             {
                 _entryRoute.Leave(this);
+
+                if (_track == null && _entryRoute.Track != null)
+                {
+                    _entryRoute.Track.Leave(this);
+                }
             }
 
             if (_track != null)

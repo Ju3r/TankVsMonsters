@@ -10,8 +10,6 @@ namespace TankVsMonsters.UI
     public class LevelSelectButton : MonoBehaviour
     {
         [SerializeField] private Text _nameLabel;
-        [SerializeField] private Image _portrait;
-        [SerializeField] private Sprite[] _portraits;
         [SerializeField] private GameObject _lock;
         [SerializeField] private GameObject _play;
 
@@ -51,15 +49,10 @@ namespace TankVsMonsters.UI
 
             _button.interactable = isUnlocked && level != null && level.IsPlayable;
 
-            _nameLabel.text = level != null ? level.LevelName : string.Empty;
+            _nameLabel.text = level != null ? (levelIndex + 1).ToString() : string.Empty;
 
             _lock.SetActive(_button.interactable == false);
-            _play.SetActive(_button.interactable);
-
-            if (_portraits.Length > 0)
-            {
-                _portrait.sprite = _portraits[levelIndex % _portraits.Length];
-            }
+            _play.SetActive(_button.interactable && stars == 0);
 
             if (_starRatingView != null)
             {
