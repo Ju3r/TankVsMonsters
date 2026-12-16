@@ -22,6 +22,8 @@ namespace TankVsMonsters.Splines
         public event Action EndReached;
         public event Action TargetReached;
 
+        public float SpeedMultiplier { get; set; } = 1f;
+
         public float Progress => _progressStep;
 
         public bool IsMoving => _isMoving;
@@ -109,7 +111,8 @@ namespace TankVsMonsters.Splines
         {
             float targetProgress = _hasTarget ? _targetProgress : 1f;
             float direction = Mathf.Sign(targetProgress - _progressStep);
-            float nextProgress = _progressStep + direction * _activeSpeed * Time.deltaTime;
+            float speed = _hasTarget ? _activeSpeed : _activeSpeed * SpeedMultiplier;
+            float nextProgress = _progressStep + direction * speed * Time.deltaTime;
 
             bool isTargetReached = direction > 0f ? nextProgress >= targetProgress : nextProgress <= targetProgress;
 

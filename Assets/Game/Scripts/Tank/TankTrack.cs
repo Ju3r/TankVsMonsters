@@ -10,7 +10,7 @@ namespace TankVsMonsters.Tanks
     [DisallowMultipleComponent]
     public class TankTrack : SplinePath
     {
-        public const int Capacity = 4;
+        public const int Capacity = 3;
 
         [SerializeField] private SplineContainer _spline;
         [SerializeField] private int _distanceSamples = 256;

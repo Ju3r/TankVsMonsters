@@ -10,6 +10,8 @@ namespace TankVsMonsters.Spawners
 {
     public class EnemySpawner : Spawner<Enemy>
     {
+        private const float CatchUpMultiplier = 3f;
+
         [SerializeField] private Enemy[] _sceneEnemies = Array.Empty<Enemy>();
         [SerializeField, Min(1)] private int _maxActiveEnemies = 24;
         [SerializeField] private float _distanceBetweenEnemies = 0.05f;
@@ -23,13 +25,46 @@ namespace TankVsMonsters.Spawners
         private SplineContainer _spline;
         private int _nextEnemyIndex;
         private float _rewindTime;
+        private float _speedMultiplier = 1f;
 
         public event Action<Enemy> BaseReached;
         public event Action EnemiesCleared;
 
+        public float AttackRange { get; set; } = 15f;
+
+        public bool CollectionComplete { get; set; }
+
+        private void LateUpdate()
+        {
+            if (CollectionComplete && _activeEnemies.Count > 0 && Time.timeScale > 0f)
+            {
+                SetSpeedMultiplier(CatchUpMultiplier);
+            }
+        }
+
+        public void SetWaitingForLaunch(bool waiting)
+        {
+            SetSpeedMultiplier(waiting ? 0f : 1f);
+        }
+
+        private void SetSpeedMultiplier(float multiplier)
+        {
+            if (_speedMultiplier == multiplier)
+            {
+                return;
+            }
+
+            _speedMultiplier = multiplier;
+
+            foreach (Enemy enemy in _activeEnemies)
+            {
+                enemy.SetSpeedMultiplier(multiplier);
+            }
+        }
+
         private void Update()
         {
-            if (Time.timeScale <= 0f || _pendingColors.Count == 0)
+            if (Time.timeScale <= 0f || _speedMultiplier == 0f || _pendingColors.Count == 0)
             {
                 return;
             }
@@ -62,6 +97,8 @@ namespace TankVsMonsters.Spawners
         {
             int count = Mathf.Min(order.Count, Mathf.Max(1, _maxActiveEnemies));
 
+            CollectionComplete = false;
+            _speedMultiplier = 1f;
             _spline = spline;
             _nextEnemyIndex = count;
             _rewindTime = 0f;
@@ -94,6 +131,33 @@ namespace TankVsMonsters.Spawners
             return SpawnAtProgress(color, spline, index, progress);
         }
 
+        public bool IsInRange(Tank attacker, Enemy enemy)
+        {
+            Vector3 offset = enemy.transform.position - attacker.transform.position;
+
+            offset.y = 0f;
+
+            return offset.sqrMagnitude <= AttackRange * AttackRange;
+        }
+
+        public bool HasEnemies(GameColor color)
+        {
+            if (_pendingColors.Contains(color))
+            {
+                return true;
+            }
+
+            foreach (Enemy enemy in _activeEnemies)
+            {
+                if (enemy != null && enemy.IsTargetable && enemy.Color == color)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         public bool TryReserveTarget(GameColor requiredColor, Tank attacker, out Enemy target)
         {
             target = null;
@@ -114,7 +178,7 @@ namespace TankVsMonsters.Spawners
                     continue;
                 }
 
-                if (enemy.Progress <= greatestProgress)
+                if (enemy.Progress <= greatestProgress || IsInRange(attacker, enemy) == false)
                 {
                     continue;
                 }
@@ -221,6 +285,7 @@ namespace TankVsMonsters.Spawners
             enemy.SetColor(color);
             enemy.SetSpline(spline);
             enemy.SetProgress(progress);
+            enemy.SetSpeedMultiplier(_speedMultiplier);
 
             _activeEnemies.Add(enemy);
             enemy.StartMovement();

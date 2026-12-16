@@ -61,6 +61,11 @@ namespace TankVsMonsters.Enemies
             _splineMover.SetProgress(progress);
         }
 
+        public void SetSpeedMultiplier(float multiplier)
+        {
+            _splineMover.SpeedMultiplier = multiplier;
+        }
+
         public void StartMovement()
         {
             _splineMover.StartMovement();

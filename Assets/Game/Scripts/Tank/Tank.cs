@@ -15,6 +15,7 @@ namespace TankVsMonsters.Tanks
     {
         private Colorable _colorable;
 
+        public event Action<Tank> Launched;
         public event Action<Tank> QueueExited;
         public event Action<Tank> AttackCycleCompleted;
         public event Action<Tank> AttackReadied;
@@ -69,7 +70,14 @@ namespace TankVsMonsters.Tanks
 
         public bool TryToStartMovement()
         {
-            return Controller != null && Controller.TryToStartMovement();
+            if (Controller == null || Controller.TryToStartMovement() == false)
+            {
+                return false;
+            }
+
+            Launched?.Invoke(this);
+
+            return true;
         }
 
         public bool CanCollectBullet(GameColor bulletColor)

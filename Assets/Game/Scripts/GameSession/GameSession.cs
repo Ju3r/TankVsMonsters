@@ -1,5 +1,6 @@
 using System;
 using TankVsMonsters.Core;
+using TankVsMonsters.Economy;
 using TankVsMonsters.Progress;
 using TankVsMonsters.Spawners;
 using UnityEngine;
@@ -21,6 +22,10 @@ namespace TankVsMonsters.Gameplay
         public event Action LossCompleted;
         public event Action<int, int> LevelCompleted;
 
+        public int EarnedCoins { get; private set; }
+
+        public bool IsDoubled { get; private set; }
+
         public int LevelIndex => _levelIndex;
 
         public int LostLives => _base != null ? _base.MaxLives - _base.Lives : 0;
@@ -34,6 +39,8 @@ namespace TankVsMonsters.Gameplay
             _base = baseRef;
             _enemySpawner = enemySpawner;
             _levelIndex = levelIndex;
+            EarnedCoins = 0;
+            IsDoubled = false;
             _isFinished = false;
 
             if (_enemySpawner != null)
@@ -45,6 +52,20 @@ namespace TankVsMonsters.Gameplay
             {
                 _base.Destroyed += OnBaseDestroyed;
             }
+        }
+
+        public bool TryDoubleReward()
+        {
+            if (EarnedCoins <= 0 || IsDoubled)
+            {
+                return false;
+            }
+
+            IsDoubled = true;
+            GameWallet.Instance.AddReward(EarnedCoins);
+            EarnedCoins *= 2;
+
+            return true;
         }
 
         public void ResetForRevive()
@@ -92,6 +113,8 @@ namespace TankVsMonsters.Gameplay
             if (_levelIndex >= 0)
             {
                 PlayerProgress.RecordLevelResult(_levelIndex, stars);
+                EarnedCoins = GameWallet.Reward(_levelIndex, stars);
+                GameWallet.Instance.AddReward(EarnedCoins);
             }
 
             WinCompleted?.Invoke();

@@ -12,12 +12,16 @@ namespace TankVsMonsters.UI
         [SerializeField] private MainMenuPanel _mainPanel;
         [SerializeField] private LevelSelectPanel _levelSelectPanel;
         [SerializeField] private SettingsPanel _settingsPanel;
+        [SerializeField] private ShopPanel _shopPanel;
         [SerializeField] private LevelCatalog _catalog;
 
         private void OnEnable()
         {
+            _shopPanel.BackRequested += OnBackRequested;
+
             if (_mainPanel != null)
             {
+                _mainPanel.ShopRequested += ShowShop;
                 _mainPanel.PlayRequested += OnPlayRequested;
                 _mainPanel.SettingsRequested += OnSettingsRequested;
             }
@@ -36,8 +40,11 @@ namespace TankVsMonsters.UI
 
         private void OnDisable()
         {
+            _shopPanel.BackRequested -= OnBackRequested;
+
             if (_mainPanel != null)
             {
+                _mainPanel.ShopRequested -= ShowShop;
                 _mainPanel.PlayRequested -= OnPlayRequested;
                 _mainPanel.SettingsRequested -= OnSettingsRequested;
             }
@@ -65,7 +72,7 @@ namespace TankVsMonsters.UI
 
         private void Update()
         {
-            if (UnityEngine.Input.GetKeyDown(KeyCode.Escape) && IsMainPanelVisible() == false)
+            if (UnityEngine.Input.GetKeyDown(KeyCode.Escape) && IsMainPanelVisible() == false && Economy.PlatformStore.IsBusy == false)
             {
                 ShowMainPanel();
             }
@@ -106,8 +113,16 @@ namespace TankVsMonsters.UI
             }
         }
 
+        private void ShowShop()
+        {
+            HideAll();
+            _shopPanel.Show();
+        }
+
         private void HideAll()
         {
+            _shopPanel.Hide();
+
             if (_mainPanel != null)
             {
                 _mainPanel.Hide();

@@ -19,6 +19,8 @@ namespace TankVsMonsters.Conveyors
         private SplineDistanceCache _distanceCache;
         private float _remainingDistance;
 
+        public bool IsEmpty => _bullets.Count == 0;
+
         private void Update()
         {
             if (_remainingDistance <= 0f || Time.timeScale <= 0f)

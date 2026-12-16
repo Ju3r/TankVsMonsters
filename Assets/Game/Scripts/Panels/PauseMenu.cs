@@ -1,4 +1,5 @@
 using TankVsMonsters.Core;
+using TankVsMonsters.Economy;
 using TankVsMonsters.Levels;
 using UnityEngine;
 using UnityEngine.UI;
@@ -53,7 +54,7 @@ namespace TankVsMonsters.UI.Panels
 
         private void Update()
         {
-            if (UnityEngine.Input.GetKeyDown(KeyCode.Escape) == false)
+            if (PlatformStore.IsBusy || UnityEngine.Input.GetKeyDown(KeyCode.Escape) == false)
             {
                 return;
             }

@@ -84,7 +84,7 @@ namespace TankVsMonsters.Tanks
                 }
             }
 
-            if (_reservedTarget.IsTargetable == false)
+            if (_reservedTarget.IsTargetable == false || _enemySpawner.IsInRange(_tank, _reservedTarget) == false)
             {
                 ReleaseReservedTarget();
                 _targetSearchCooldown = _targetSearchInterval;
@@ -157,6 +157,13 @@ namespace TankVsMonsters.Tanks
             if (_enemySpawner.TryReserveTarget(_tank.Color, _tank, out Enemy target))
             {
                 _reservedTarget = target;
+
+                return;
+            }
+
+            if (_enemySpawner.HasEnemies(_tank.Color) == false)
+            {
+                FinishAttack();
 
                 return;
             }

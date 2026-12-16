@@ -13,5 +13,44 @@ EditorBuildSettings:
     guid: 99c9720ab356a0642a771bea13969a05
   - enabled: 1
     path: Assets/Game/Scenes/Levels/Level_2.unity
-    guid: 0e614384f42863b459d20290cb2a31b8
+    guid: ad47c6fcfc4930241902a55b219f8a90
+  - enabled: 1
+    path: Assets/Game/Scenes/Levels/Level_3.unity
+    guid: 01cd3d519f34dc1c302c1ba5e920d086
+  - enabled: 1
+    path: Assets/Game/Scenes/Levels/Level_4.unity
+    guid: d6200a369679a79e0b5f34064137f8ff
+  - enabled: 1
+    path: Assets/Game/Scenes/Levels/Level_5.unity
+    guid: f2030fea4d118ec29fd551c11a6fa5a2
+  - enabled: 1
+    path: Assets/Game/Scenes/Levels/Level_6.unity
+    guid: 5c490bc19d1d6cce5e803af16078c6ed
+  - enabled: 1
+    path: Assets/Game/Scenes/Levels/Level_7.unity
+    guid: fdabe1109c7888c719b1e1a4c6f81a77
+  - enabled: 1
+    path: Assets/Game/Scenes/Levels/Level_8.unity
+    guid: 36fb335f6e938e472006b02f41c47a1a
+  - enabled: 1
+    path: Assets/Game/Scenes/Levels/Level_9.unity
+    guid: ee40dbf7f268008ac79d3323c208bf4e
+  - enabled: 1
+    path: Assets/Game/Scenes/Levels/Level_10.unity
+    guid: 9e20ba0a99d9c3fd40d69c09bc76b45f
+  - enabled: 1
+    path: Assets/Game/Scenes/Levels/Level_11.unity
+    guid: deb781cf16e71b63726588641e2f2344
+  - enabled: 1
+    path: Assets/Game/Scenes/Levels/Level_12.unity
+    guid: 6a628d33385db39272547b3d2a89e4db
+  - enabled: 1
+    path: Assets/Game/Scenes/Levels/Level_13.unity
+    guid: 6b4c3c1e13fd029088529d79d2db964e
+  - enabled: 1
+    path: Assets/Game/Scenes/Levels/Level_14.unity
+    guid: aa693c9d1c2f56774cc9b149e3e2d2c4
+  - enabled: 1
+    path: Assets/Game/Scenes/Levels/Level_15.unity
+    guid: cf30e290b0b69c3962fd55c9be1581dd
   m_configObjects: {}

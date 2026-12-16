@@ -1,12 +1,15 @@
 using System.Collections.Generic;
 using TankVsMonsters.Conveyors;
 using TankVsMonsters.Core;
+using TankVsMonsters.Economy;
 using TankVsMonsters.Enemies;
 using TankVsMonsters.Enums;
 using TankVsMonsters.Gameplay;
 using TankVsMonsters.Spawners;
 using TankVsMonsters.Tanks;
+using TankVsMonsters.UI.Panels;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.Splines;
 
 namespace TankVsMonsters.Levels
@@ -59,6 +62,32 @@ namespace TankVsMonsters.Levels
             SpawnLevel();
         }
 
+        private void LateUpdate()
+        {
+            if (_enemySpawner == null || _enemySpawner.CollectionComplete || _spawnedTanks.Count == 0 ||
+                _conveyors == null || _conveyors.Length == 0)
+            {
+                return;
+            }
+
+            foreach (Conveyor conveyor in _conveyors)
+            {
+                if (conveyor == null || conveyor.IsEmpty == false)
+                {
+                    return;
+                }
+            }
+
+            _enemySpawner.CollectionComplete = true;
+
+            TrackCounter counter = FindFirstObjectByType<TrackCounter>();
+
+            if (counter != null)
+            {
+                counter.ShowSpeedUp();
+            }
+        }
+
         private void SpawnLevel()
         {
             if (_levelConfigurator == null)
@@ -73,6 +102,17 @@ namespace TankVsMonsters.Levels
             SpawnBullets(_levelConfigurator.BuildConveyorBulletOrders());
 
             InitializeServices();
+
+            if (ResolveLevelIndex() == 0)
+            {
+                LevelTutorial.TryShow(_spawnedTanks, _conveyors, _enemySpawner);
+            }
+        }
+
+        [ContextMenu("Reset Tutorial")]
+        private void ResetTutorial()
+        {
+            LevelTutorial.ResetProgress();
         }
 
         private void SpawnEnemies(List<GameColor> order)
@@ -82,6 +122,7 @@ namespace TankVsMonsters.Levels
                 return;
             }
 
+            _enemySpawner.AttackRange = GameWallet.Instance.BeginLevel();
             _enemySpawner.SpawnAll(order, _splineContainer);
         }
 
@@ -92,6 +133,8 @@ namespace TankVsMonsters.Levels
                 return;
             }
 
+            ShuffleTankLines(order, _tankSpawner.LineCount);
+
             foreach (GameColor color in order)
             {
                 Tank tank = _tankSpawner.Spawn(color);
@@ -100,6 +143,39 @@ namespace TankVsMonsters.Levels
                 {
                     _spawnedTanks.Add(tank);
                     SubscribeTank(tank);
+                }
+            }
+        }
+
+        private void ShuffleTankLines(List<GameColor> order, int lineCount)
+        {
+            int index = ResolveLevelIndex();
+
+            if (index < 0)
+            {
+                string scene = SceneManager.GetActiveScene().name;
+
+                if (scene.StartsWith("Level_") && int.TryParse(scene.Substring(6), out int number))
+                {
+                    index = number - 1;
+                }
+            }
+
+            if (index < 3 || lineCount < 2)
+            {
+                return;
+            }
+
+            int offset = 0;
+
+            for (int start = order.Count - order.Count % lineCount - lineCount; start >= 0; start -= lineCount)
+            {
+                offset = (offset + UnityEngine.Random.Range(1, lineCount)) % lineCount;
+                List<GameColor> row = order.GetRange(start, lineCount);
+
+                for (int i = 0; i < lineCount; i++)
+                {
+                    order[start + i] = row[(i + offset) % lineCount];
                 }
             }
         }

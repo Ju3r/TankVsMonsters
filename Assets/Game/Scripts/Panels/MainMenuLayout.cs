@@ -43,13 +43,13 @@ namespace TankVsMonsters.UI.Panels
             {
                 Place(_logo, -510f, 235f, scale * 0.9f, scale);
                 Place(_island, 410f, 0f, scale * 1.08f, scale);
-                Place(_buttons, -510f, -180f, scale, scale);
+                Place(_buttons, -510f, -164f, scale, scale);
             }
             else
             {
                 Place(_logo, 0f, 548f, scale, scale);
                 Place(_island, 0f, 20f, scale, scale);
-                Place(_buttons, 0f, -552f, scale, scale);
+                Place(_buttons, 0f, -554f, scale, scale);
             }
         }
 

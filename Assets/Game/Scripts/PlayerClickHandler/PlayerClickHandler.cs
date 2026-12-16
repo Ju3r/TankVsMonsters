@@ -1,3 +1,4 @@
+using TankVsMonsters.Economy;
 using TankVsMonsters.Spawners;
 using TankVsMonsters.Tanks;
 using UnityEngine;
@@ -18,7 +19,7 @@ namespace TankVsMonsters.Input
 
         private void LateUpdate()
         {
-            if (Time.timeScale <= 0f)
+            if (Time.timeScale <= 0f || PlatformStore.IsBusy)
             {
                 return;
             }
